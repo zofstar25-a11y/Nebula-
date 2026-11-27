@@ -35,5 +35,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: nebula-island-preview
-          path: island-preview.png
+          path: |
+            island-preview.png
+            file_000000009a20821088b46859a746f558.png
           if-no-files-found: error
