@@ -1,7 +1,7 @@
 extends Node3D
 # NEBULA: second visual prototype, isolated from approved home scene.
 @export var island_radius: float = 15.0
-@export var island_depth: float = 14.0
+@export var island_depth: float = 17.0
 @export var segments: int = 64
 @export var rings: int = 13
 
@@ -17,7 +17,7 @@ func _ready() -> void:
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 9, 39)
-        camera.look_at(Vector3(0, -6, 0), Vector3.UP)
+        camera.look_at(Vector3(0, -7, 0), Vector3.UP)
     _set_atmosphere()
 
 func _make_material(color: Color) -> StandardMaterial3D:
@@ -89,7 +89,7 @@ func _build_island() -> void:
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
     var upper := 1.0 - 0.12 * smoothstep(0.0, 0.42, t)
-    var lower := pow(max(0.0, 1.0 - t), 1.15)
+    var lower := pow(max(0.0, 1.0 - t), 1.02)
     var shoulder := lerpf(upper, lower, smoothstep(0.33, 0.95, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.10 * sin(angle * 11.0 + t * 3.0) + 0.06 * cos(angle * 19.0 - t * 4.0) + 0.045 * sin(angle * 27.0 + t * 12.0)
@@ -363,15 +363,12 @@ func _add_waterfall_sources() -> void:
             add_child(tuft)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
-    # V19: waterfalls follow the fractured cliff face instead of hovering
-    # as vertical ribbons in front of the island.
-    var angle := 0.65 + float(index) * 0.72
-    var rock_t := clampf(length * t / island_depth, 0.0, 0.98)
-    var rock := _rock_point(rock_t, angle)
-    var width := 1.00 * (1.0 - 0.15 * t) + 0.10 * sin(t * 17.0 + float(index))
-    var ripple := 0.13 * sin(t * 23.0 + float(index)) + 0.06 * cos(t * 51.0 + side * 3.0)
-    var lip := 0.95 + 0.12 * sin(t * 16.0 + float(index))
-    return Vector3(rock.x, edge.y - length * t, rock.z) + outward * lip + tangent * (side * width + ripple)
+    # V21: near-vertical free-falling water, anchored at the cliff lip.
+    # A slight outward drift keeps the water in front of the upper rock wall.
+    var width := (1.02 - 0.16 * t) + 0.045 * sin(t * 14.0 + float(index))
+    var ripple := 0.075 * sin(t * 23.0 + float(index) * 1.7) + 0.035 * cos(t * 49.0 + side * 3.0)
+    var offset := 1.05 + 0.28 * t + 0.06 * sin(t * 11.0 + float(index))
+    return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
