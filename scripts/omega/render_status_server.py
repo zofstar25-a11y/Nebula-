@@ -107,5 +107,6 @@ class Handler(BaseHTTPRequestHandler):
   if not head_only:self.wfile.write(body)
  def do_GET(self):self.respond()
  def do_HEAD(self):self.respond(True)
-threading.Thread(target=diagnostic,daemon=True).start()
+if os.environ.get('NEBULA_HEADLESS_DIAGNOSTIC') == '1':
+ threading.Thread(target=diagnostic,daemon=True).start()
 ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','10000'))),Handler).serve_forever()
