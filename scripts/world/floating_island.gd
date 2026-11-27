@@ -12,6 +12,19 @@ func _ready() -> void:
         camera.position = Vector3(0, 8, 32)
         camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
         camera.current = true
+        # Temporary unshaded test marker: isolate mobile WebGL rendering from island geometry.
+        var probe := MeshInstance3D.new()
+        probe.name = "WebGLVisibilityProbe"
+        var probe_mesh := SphereMesh.new()
+        probe_mesh.radius = 1.4
+        probe_mesh.height = 2.8
+        probe.mesh = probe_mesh
+        var probe_material := StandardMaterial3D.new()
+        probe_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+        probe_material.albedo_color = Color(1.0, 0.1, 0.08)
+        probe.material_override = probe_material
+        probe.position = camera.position - camera.global_transform.basis.z * 7.0
+        add_child(probe)
     _set_atmosphere()
     call_deferred("_build_full_island")
 
