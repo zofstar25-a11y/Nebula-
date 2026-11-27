@@ -15,7 +15,14 @@ class Handler(BaseHTTPRequestHandler):
     self.send_error(404);return
    source=Path(__file__).resolve().parents[2]/'web'/name
    if not source.is_file():
-    self.send_error(404,'Godot Web export not deployed');return
+    body=('<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NEBULA - export en attente</title><style>body{background:#0c1021;color:white;font:17px system-ui;padding:28px;line-height:1.5}a{color:#92d9ff}</style><h2>Test Godot pas encore exporté</h2><p>Le serveur fonctionne, mais les fichiers Godot du test ne sont pas encore publiés. Ce n’est pas un problème de ton téléphone.</p><p>Le protocole OMEGA bloque ce test tant que les fichiers HTML, JS, WASM et PCK ne sont pas tous présents.</p><p><a href="/status">Vérifier les fichiers disponibles</a></p></html>').encode('utf-8')
+    self.send_response(503)
+    self.send_header('Content-Type','text/html; charset=utf-8')
+    self.send_header('Cache-Control','no-store')
+    self.send_header('Content-Length',str(len(body)))
+    self.end_headers()
+    if not head_only:self.wfile.write(body)
+    return
    mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','wasm':'application/wasm','pck':'application/octet-stream'}[name.rsplit('.',1)[-1]]
    body=source.read_bytes()
    if name=='nebula.html':
@@ -33,7 +40,12 @@ class Handler(BaseHTTPRequestHandler):
    return
   if path not in ('/','/health','/status','/preview'):
    self.send_error(404);return
-  if path=='/preview':
+  if path=='/status':
+   web=Path(__file__).resolve().parents[2]/'web'
+   packs={prefix:{ext:(web/(prefix+'.'+ext)).is_file() and (web/(prefix+'.'+ext)).stat().st_size>0 for ext in ('html','js','wasm','pck')} for prefix in ('nebula','test')}
+   body=json.dumps({'project':'NEBULA','render':'online','exports':packs,'ready':{name:all(values.values()) for name,values in packs.items()}},ensure_ascii=False).encode('utf-8')
+   mime='application/json; charset=utf-8'
+  elif path=='/preview':
    body=Path(__file__).with_name('nebula_preview.html').read_bytes()
    mime='text/html; charset=utf-8'
   elif path=='/':
