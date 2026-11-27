@@ -88,10 +88,10 @@ func _rock_point(t: float, angle: float) -> Vector3:
     var shoulder := pow(1.0 - t, 1.05)
     var radius := island_radius * (0.045 + 0.955 * shoulder)
     var cliffs := 1.0 + 0.13 * sin(angle * 7.0 + t * 11.0) + 0.10 * cos(angle * 13.0 - t * 7.0)
-    var fractures := 0.045 * sin(angle * 31.0 + t * 37.0)
+    var fractures := 0.075 * sin(angle * 31.0 + t * 37.0) + 0.035 * cos(angle * 47.0 - t * 29.0)
     radius *= cliffs + fractures
     var y := -island_depth * t
-    y += 0.75 * sin(angle * 11.0 + t * 21.0) * sin(PI * t)
+    y += (0.75 * sin(angle * 11.0 + t * 21.0) + 0.35 * cos(angle * 23.0 - t * 15.0)) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
@@ -145,9 +145,9 @@ func _add_cliff_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
     var stone := _make_material(Color(0.43, 0.40, 0.47))
-    for i in range(36):
+    for i in range(62):
         var angle := rng.randf_range(0.0, TAU)
-        var depth := rng.randf_range(0.12, 0.83)
+        var depth := rng.randf_range(0.08, 0.90)
         var anchor := _rock_point(depth, angle)
         var slab := MeshInstance3D.new()
         slab.name = "CliffSlab_%02d" % i
@@ -266,9 +266,9 @@ func _add_waterfalls() -> void:
             add_child(streak)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
-    var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)))
+    var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
     var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1) + 0.09 * sin(t * 43.0 + side * 3.0)
-    return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t) + tangent * (side * width + ripple)
+    return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t + 0.16 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
