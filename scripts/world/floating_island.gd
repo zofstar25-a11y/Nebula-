@@ -177,7 +177,7 @@ func _add_crystal_citadel() -> void:
         var tip := CylinderMesh.new()
         tip.top_radius = 0.0
         tip.bottom_radius = 0.42
-        tip.height = 1.9
+        tip.height = 2.7
         crystal.mesh = tip
         crystal.position = tower.position + Vector3.UP * (height * 0.5 + 0.8)
         crystal.material_override = glow
