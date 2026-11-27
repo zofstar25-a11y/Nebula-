@@ -96,7 +96,7 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := 1.0 - 0.035 * smoothstep(0.0, 0.42, t)
+    var upper := 1.0 - 0.018 * smoothstep(0.0, 0.42, t)
     var lower := pow(max(0.0, 1.0 - t), 1.78)
     var shoulder := lerpf(upper, lower, smoothstep(0.33, 0.95, t))
     var lobes := 1.0 + 0.19 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
