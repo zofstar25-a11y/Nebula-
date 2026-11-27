@@ -88,13 +88,13 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := pow(max(0.0, 1.0 - t), 0.82)
-    var lower := pow(max(0.0, 1.0 - t), 2.4)
-    var shoulder := lerpf(upper, lower, smoothstep(0.24, 0.86, t))
+    var upper := pow(max(0.0, 1.0 - t), 0.62)
+    var lower := pow(max(0.0, 1.0 - t), 1.55)
+    var shoulder := lerpf(upper, lower, smoothstep(0.35, 0.92, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.065 * sin(angle * 11.0 + t * 6.0) + 0.035 * cos(angle * 19.0 - t * 10.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
-    var y := -island_depth * t + 0.55 * sin(angle * 6.0 + t * 8.0) * sin(PI * t)
+    var y := -island_depth * t + 0.75 * sin(angle * 6.0 + t * 8.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
@@ -260,7 +260,7 @@ func _add_waterfalls() -> void:
         tool.begin(Mesh.PRIMITIVE_TRIANGLES)
         tool.set_material(water)
         var steps := 22
-        var fall_length := 12.0 + float(i)
+        var fall_length := 10.5 + float(i)
         for step in range(steps):
             var t0 := float(step) / float(steps)
             var t1 := float(step + 1) / float(steps)
@@ -365,7 +365,7 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     var width := (1.0 + 0.12 * t + 0.09 * sin(t * 9.0 + float(index))) * (1.35 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
     var ripple := 0.28 * sin(t * 19.0 + float(index) * 2.1) + 0.13 * sin(t * 43.0 + side * 3.0) + 0.07 * cos(t * 71.0 + side * 5.0)
-    return edge + Vector3.DOWN * length * t + outward * (0.38 + 1.35 * t * t + 0.16 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
+    return edge + Vector3.DOWN * length * t + outward * (0.18 + 0.65 * t * t + 0.12 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
