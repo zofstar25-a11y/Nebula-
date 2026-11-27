@@ -8,6 +8,7 @@ extends Node3D
 func _ready() -> void:
     _build_island()
     _add_landscape_details()
+    _add_crystal_citadel()
     _add_cliff_details()
     _add_ground_details()
     _add_mossy_rock_details()
@@ -30,7 +31,7 @@ func _build_island() -> void:
     # V3: irregular cliffs, stepped shoulders, deep tapered rocky underside.
     var tool := SurfaceTool.new()
     tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    tool.set_material(_make_material(Color(0.36, 0.33, 0.41)))
+    tool.set_material(_make_material(Color(0.18, 0.19, 0.30)))
     for ring in range(rings):
         var t0 := float(ring) / float(rings)
         var t1 := float(ring + 1) / float(rings)
@@ -52,7 +53,7 @@ func _build_island() -> void:
     # Uneven grassy plateau, with a rim following the cliff silhouette.
     var meadow_tool := SurfaceTool.new()
     meadow_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var grass_material := _make_material(Color(0.20, 0.38, 0.27))
+    var grass_material := _make_material(Color(0.12, 0.30, 0.25))
     grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     meadow_tool.set_material(grass_material)
     for step in range(segments):
@@ -115,15 +116,16 @@ func _add_landscape_details() -> void:
         trunk.position = pos + Vector3(0, height * 0.5, 0)
         trunk.material_override = _make_material(Color(0.26, 0.17, 0.13))
         add_child(trunk)
-        var foliage := _make_material(Color(0.10 + rng.randf_range(0, 0.08), 0.29 + rng.randf_range(0, 0.17), 0.23))
+        var foliage := _make_material(Color(0.70 + rng.randf_range(0.0, 0.22), 0.17 + rng.randf_range(0.0, 0.18), 0.58 + rng.randf_range(0.0, 0.25)))
         for tier in range(3):
             var crown := MeshInstance3D.new()
             crown.name = "TreeFoliage_%02d_%d" % [i, tier]
-            var cone := CylinderMesh.new()
-            cone.top_radius = 0.0
-            cone.bottom_radius = 1.15 + (2 - tier) * 0.26
-            cone.height = 1.65
-            crown.mesh = cone
+            var blossom := SphereMesh.new()
+            blossom.radial_segments = 9
+            blossom.rings = 5
+            blossom.radius = 0.82 + (2 - tier) * 0.18
+            blossom.height = 1.65
+            crown.mesh = blossom
             crown.position = pos + Vector3(0, height * (0.52 + 0.19 * tier), 0)
             crown.material_override = foliage
             add_child(crown)
@@ -142,6 +144,37 @@ func _add_landscape_details() -> void:
         rock.position = Vector3(cos(angle) * rng.randf_range(18.0, 24.0), rng.randf_range(-9.0, 3.0), sin(angle) * rng.randf_range(18.0, 24.0))
         rock.material_override = _make_material(Color(0.33, 0.30, 0.39))
         add_child(rock)
+
+func _add_crystal_citadel() -> void:
+    # V23: distant luminous spires echo the approved NEBULA illustration.
+    var stone := _make_material(Color(0.23, 0.28, 0.51))
+    var glow := StandardMaterial3D.new()
+    glow.albedo_color = Color(0.24, 0.78, 1.0)
+    glow.emission_enabled = true
+    glow.emission = Color(0.08, 0.55, 1.0)
+    glow.emission_energy_multiplier = 2.8
+    for i in range(9):
+        var angle := TAU * float(i) / 9.0
+        var distance := 2.0 + float(i % 3) * 1.3
+        var height := 4.0 + float((i * 7) % 5) * 1.6
+        var tower := MeshInstance3D.new()
+        var mesh := CylinderMesh.new()
+        mesh.top_radius = 0.24
+        mesh.bottom_radius = 0.56
+        mesh.height = height
+        tower.mesh = mesh
+        tower.position = Vector3(cos(angle) * distance, height * 0.5, sin(angle) * distance)
+        tower.material_override = stone
+        add_child(tower)
+        var crystal := MeshInstance3D.new()
+        var tip := CylinderMesh.new()
+        tip.top_radius = 0.0
+        tip.bottom_radius = 0.42
+        tip.height = 1.9
+        crystal.mesh = tip
+        crystal.position = tower.position + Vector3.UP * (height * 0.5 + 0.8)
+        crystal.material_override = glow
+        add_child(crystal)
 
 func _add_cliff_details() -> void:
     # Irregular stone slabs break up the smooth cone silhouette.
@@ -375,9 +408,9 @@ func _set_atmosphere() -> void:
     environment.name = "FantasyAtmosphere"
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.39, 0.56, 0.73)
+    env.background_color = Color(0.055, 0.028, 0.14)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-    env.ambient_light_color = Color(0.61, 0.72, 0.85)
-    env.ambient_light_energy = 0.82
+    env.ambient_light_color = Color(0.46, 0.42, 0.78)
+    env.ambient_light_energy = 1.2
     environment.environment = env
     add_child(environment)
