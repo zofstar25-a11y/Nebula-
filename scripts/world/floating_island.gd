@@ -36,7 +36,7 @@ func _build_island() -> void:
     # V3: irregular cliffs, stepped shoulders, deep tapered rocky underside.
     var tool := SurfaceTool.new()
     tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    tool.set_material(_make_material(Color(0.18, 0.19, 0.30)))
+    tool.set_material(_make_material(Color(0.39, 0.34, 0.52)))
     for ring in range(rings):
         var t0 := float(ring) / float(rings)
         var t1 := float(ring + 1) / float(rings)
@@ -58,7 +58,7 @@ func _build_island() -> void:
     # Uneven grassy plateau, with a rim following the cliff silhouette.
     var meadow_tool := SurfaceTool.new()
     meadow_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var grass_material := _make_material(Color(0.12, 0.30, 0.25))
+    var grass_material := _make_material(Color(0.20, 0.39, 0.26))
     grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     meadow_tool.set_material(grass_material)
     for step in range(segments):
@@ -94,8 +94,8 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := 1.0 - 0.07 * smoothstep(0.0, 0.42, t)
-    var lower := pow(max(0.0, 1.0 - t), 1.22)
+    var upper := 1.0 - 0.035 * smoothstep(0.0, 0.42, t)
+    var lower := pow(max(0.0, 1.0 - t), 1.5)
     var shoulder := lerpf(upper, lower, smoothstep(0.33, 0.95, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.17 * sin(angle * 11.0 + t * 3.0) + 0.10 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
@@ -128,10 +128,10 @@ func _add_landscape_details() -> void:
             var blossom := SphereMesh.new()
             blossom.radial_segments = 9
             blossom.rings = 5
-            blossom.radius = 0.82 + (2 - tier) * 0.18
-            blossom.height = 1.65
+            blossom.radius = 1.2 - float(tier) * 0.13
+            blossom.height = 1.15
             crown.mesh = blossom
-            crown.position = pos + Vector3(0, height * (0.48 + 0.15 * tier), 0)
+            crown.position = pos + Vector3((float(tier % 2) - 0.5) * 0.65, height * (0.65 + 0.09 * tier), (float(tier % 3) - 1.0) * 0.45)
             crown.material_override = foliage
             add_child(crown)
     for i in range(19):
