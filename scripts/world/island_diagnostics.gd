@@ -34,4 +34,10 @@ func _update_status() -> void:
     var camera_status := "camera absente"
     if camera != null:
         camera_status = "camera active: %s" % str(camera.current)
-    label.text = "NEBULA Godot 4.3 | objets 3D: %d | %s" % [meshes, camera_status]
+    var probe := island.get_node_or_null("WebGLVisibilityProbe") as MeshInstance3D
+    var extra := "probe absent"
+    if camera != null and probe != null:
+        var center := camera.unproject_position(probe.global_position)
+        var behind := camera.is_position_behind(probe.global_position)
+        extra = "probe ecran=(%.0f,%.0f) derriere=%s visible=%s" % [center.x, center.y, str(behind), str(probe.is_visible_in_tree())]
+    label.text = "NEBULA Godot 4.3 | objets 3D: %d | %s\n%s" % [meshes, camera_status, extra]
