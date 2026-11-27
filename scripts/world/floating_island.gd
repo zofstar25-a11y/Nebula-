@@ -9,6 +9,7 @@ func _ready() -> void:
     _build_island()
     _add_landscape_details()
     _add_cliff_details()
+    _add_ground_details()
     _add_waterfalls()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
@@ -176,6 +177,37 @@ func _add_cliff_details() -> void:
         shrub.material_override = foliage
         add_child(shrub)
 
+func _add_ground_details() -> void:
+    # V9: small plants and flower patches break up the featureless grass.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27019
+    var grasses := [
+        _make_material(Color(0.22, 0.47, 0.28)),
+        _make_material(Color(0.30, 0.52, 0.32)),
+        _make_material(Color(0.16, 0.35, 0.25))
+    ]
+    var petals := [
+        _make_material(Color(0.72, 0.53, 0.79)),
+        _make_material(Color(0.85, 0.76, 0.43))
+    ]
+    for i in range(160):
+        var angle := rng.randf_range(0.0, TAU)
+        var distance := sqrt(rng.randf()) * island_radius * 0.76
+        var plant := MeshInstance3D.new()
+        plant.name = "GroundPlant_%03d" % i
+        var blade := CylinderMesh.new()
+        blade.top_radius = 0.0
+        blade.bottom_radius = rng.randf_range(0.07, 0.17)
+        blade.height = rng.randf_range(0.28, 0.68)
+        plant.mesh = blade
+        plant.position = Vector3(cos(angle) * distance, 0.26, sin(angle) * distance)
+        plant.rotation.z = rng.randf_range(-0.35, 0.35)
+        if i % 9 == 0:
+            plant.material_override = petals[i % petals.size()]
+        else:
+            plant.material_override = grasses[i % grasses.size()]
+        add_child(plant)
+
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
@@ -235,7 +267,7 @@ func _add_waterfalls() -> void:
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)))
-    var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1)
+    var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1) + 0.09 * sin(t * 43.0 + side * 3.0)
     return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
