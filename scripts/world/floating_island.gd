@@ -3,7 +3,7 @@ extends Node3D
 @export var island_radius: float = 15.0
 @export var island_depth: float = 17.0
 @export var segments: int = 64
-@export var rings: int = 2195.4196196196196196e+22195
+@export var rings: int = 13
 
 func _ready() -> void:
     _build_island()
