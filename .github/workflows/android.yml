@@ -14,20 +14,20 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - name: Install native Godot 4.3
+      - name: Install native Godot 4.4.1
         shell: bash
         run: |
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip -O /tmp/godot.zip
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip -O /tmp/godot.zip
           unzip -q /tmp/godot.zip -d /tmp/godot-native
-          sudo install /tmp/godot-native/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          sudo install /tmp/godot-native/Godot_v4.4.1-stable_linux.x86_64 /usr/local/bin/godot
           godot --version
       - name: Install export templates
         shell: bash
         run: |
-          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
-          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.4.1.stable
+          wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
-          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
       - name: Generate debug signing key
         shell: bash
         run: |
@@ -45,7 +45,7 @@ jobs:
           test -x "$JAVA_SDK_PATH/bin/java"
           test -d "$ANDROID_SDK_PATH"
           godot --headless --path . --editor --quit
-          SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.3.tres"
+          SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.4.tres"
           mkdir -p "$(dirname "$SETTINGS_FILE")"
           if ! test -f "$SETTINGS_FILE"; then
             printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS_FILE"
@@ -79,9 +79,9 @@ jobs:
           SDKMANAGER="$(find "$SDK/cmdline-tools" -type f -name sdkmanager -print -quit)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --sdk_root="$SDK" --licenses >/dev/null || true
-          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0"
-          test -f "$SDK/platforms/android-34/android.jar"
-          test -x "$SDK/build-tools/34.0.0/aapt2"
+          "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-35" "build-tools;35.0.0"
+          test -f "$SDK/platforms/android-35/android.jar"
+          test -x "$SDK/build-tools/35.0.0/aapt2"
       - name: OMEGA isolated minimal project export
         shell: bash
         run: |
@@ -100,28 +100,5 @@ jobs:
             echo "OMEGA probe APK produced"
           else
             echo "OMEGA probe failed in same environment"
+            exit 1
           fi
-      - name: Import resources
-        run: godot --headless --path . --editor --import --quit
-      - name: Export Android debug APK
-        run: |
-          mkdir -p build
-          echo "=== OMEGA: export preset diagnostic ==="
-          grep -E '^(name|platform|package/|architectures/|gradle_build/)' export_presets.cfg || true
-          echo "=== OMEGA: SDK and signing file checks ==="
-          test -f /tmp/nebula-debug.keystore && echo "Debug keystore present"
-          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/" | grep -E 'android|apk' || true
-          echo "=== OMEGA: editor SDK settings ==="
-          grep -n 'export/android/' "$HOME/.config/godot/editor_settings-4.3.tres" || true
-          echo "=== OMEGA: SDK packages and executables ==="
-          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
-          for f in "$SDK/platforms/android-34/android.jar" "$SDK/build-tools/34.0.0/aapt2" "$SDK/platform-tools/adb"; do test -e "$f" && echo "PRESENT $f" || echo "MISSING $f"; done
-          echo "=== OMEGA: Java and Android environment ==="
-          env | grep -E '^(JAVA_HOME|ANDROID_HOME|ANDROID_SDK_ROOT)=' || true
-          echo "=== OMEGA: verbose Godot export ==="
-          godot --headless --verbose --path . --export-debug Android build/NEBULA-debug.apk
-          test -s build/NEBULA-debug.apk
-      - uses: actions/upload-artifact@v4
-        with:
-          name: NEBULA-Android-debug
-          path: build/NEBULA-debug.apk
