@@ -1,5 +1,5 @@
 """NEBULA read-only status page; supports query parameters added by browsers."""
-import json, os, threading, subprocess, tempfile, urllib.request, zipfile, shutil
+import json, os, threading, subprocess, tempfile, urllib.request, zipfile, shutil, time
 from pathlib import Path
 from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -16,7 +16,7 @@ def diagnostic():
     shutil.copy2(root/rel,dest)
    (isolated/"project.godot").write_text('[application]\nconfig/name="NEBULA isolated"\nrun/main_scene="res://scenes/floating_island_prototype.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
    root=isolated
-   xvfb=shutil.which("xvfb-run")
+   xvfb=shutil.which("Xvfb")
    print("OMEGA graphics tools:",{x:shutil.which(x) for x in ("Xvfb","xvfb-run","xauth","glxinfo","apt-get")},flush=True)
    if not xvfb:
     print("OMEGA OpenGL test blocked: virtual display unavailable",flush=True)
@@ -27,11 +27,18 @@ def diagnostic():
    with zipfile.ZipFile(archive) as z:z.extractall(tmp)
    exe=Path(tmp)/"Godot_v4.3-stable_linux.x86_64"
    exe.chmod(0o755)
-   for args in (["--version"],["--path",str(root),"--rendering-method","gl_compatibility","--resolution","640x360","res://scenes/floating_island_prototype.tscn","--quit-after","30"]):
-    print("OMEGA running",args,flush=True)
-    p=subprocess.run(([str(exe)] if args==["--version"] else [xvfb,"-a",str(exe)])+args,timeout=60,capture_output=True,text=True,env={**os.environ,"LIBGL_ALWAYS_SOFTWARE":"1"})
-    print(p.stdout,p.stderr,"OMEGA exit",p.returncode,flush=True)
-    if p.returncode or "SCRIPT ERROR" in p.stderr:raise RuntimeError("Godot validation failed")
+   display=subprocess.Popen([xvfb,":93","-screen","0","640x360x24","-nolisten","tcp","-ac"],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+   try:
+    time.sleep(2)
+    if display.poll() is not None:raise RuntimeError("Xvfb startup failed")
+    for args in (["--version"],["--path",str(root),"--rendering-method","gl_compatibility","--resolution","640x360","res://scenes/floating_island_prototype.tscn","--quit-after","30"]):
+     print("OMEGA running",args,flush=True)
+     p=subprocess.run([str(exe),*args],timeout=60,capture_output=True,text=True,env={**os.environ,"DISPLAY":":93","LIBGL_ALWAYS_SOFTWARE":"1"})
+     print(p.stdout,p.stderr,"OMEGA exit",p.returncode,flush=True)
+     if p.returncode or "SCRIPT ERROR" in p.stderr:raise RuntimeError("Godot validation failed")
+   finally:
+    display.terminate()
+    display.wait(timeout=5)
    print("OMEGA OpenGL execution complete; visual pixels not certified",flush=True)
  except subprocess.TimeoutExpired as e:print("OMEGA timeout partial output:",e.stdout,e.stderr,flush=True)
  except Exception as e:print("OMEGA diagnostic failed:",repr(e),flush=True)
