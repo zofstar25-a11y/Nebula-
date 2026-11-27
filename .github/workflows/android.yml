@@ -45,6 +45,9 @@ jobs:
           printf 'export/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" >> "$SETTINGS_FILE"
           test "$(grep -c '^export/android/java_sdk_path = ' "$SETTINGS_FILE")" -eq 1
           test "$(grep -c '^export/android/android_sdk_path = ' "$SETTINGS_FILE")" -eq 1
+          # Godot Android exporter reads signing configuration from editor settings.
+          sed -i '/^export\/android\/debug_keystore = /d; /^export\/android\/debug_keystore_user = /d; /^export\/android\/debug_keystore_pass = /d' "$SETTINGS_FILE"
+          printf 'export/android/debug_keystore = "/tmp/nebula-debug.keystore"\nexport/android/debug_keystore_user = "androiddebugkey"\nexport/android/debug_keystore_pass = "android"\n' >> "$SETTINGS_FILE"
           echo "Android editor settings configured"
           echo "Settings file: $SETTINGS_FILE"
           grep -n 'export/android/' "$SETTINGS_FILE" || true
