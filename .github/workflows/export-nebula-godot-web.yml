@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 permissions:
   contents: write
+  issues: write
 jobs:
   export-web:
     runs-on: ubuntu-latest
@@ -139,6 +140,16 @@ jobs:
             for ext in html js wasm pck; do test -s "web/$name.$ext"; done
           done
           sha256sum web/{test,nebula}.{html,js,wasm,pck} > omega-evidence/export.sha256
+      - name: Publish diagnostic report to repository issue
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if test -f omega-evidence/report.json; then
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "NEBULA diagnostic run $GITHUB_RUN_ID" --body-file omega-evidence/report.json
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --title "NEBULA diagnostic run $GITHUB_RUN_ID" --body "Report unavailable; inspect https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          fi
       - name: Preserve OMEGA browser evidence
         if: always()
         uses: actions/upload-artifact@v4
