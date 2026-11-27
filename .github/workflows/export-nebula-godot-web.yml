@@ -92,7 +92,7 @@ jobs:
           results = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-              for name in ("test", "nebula", "flat", "probe", "camera"):
+              for name in ("test", "nebula", "flat", "probe", "camera", "near", "noshadow", "core"):
                   page = browser.new_page(viewport={"width": 873, "height": 393})
                   logs = []
                   page.on("console", lambda msg: logs.append(msg.type + ": " + msg.text))
