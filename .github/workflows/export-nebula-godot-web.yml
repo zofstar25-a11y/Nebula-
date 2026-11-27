@@ -24,6 +24,8 @@ jobs:
       - name: Validate and import original Godot scene
         run: |
           set -euo pipefail
+          sed -i 's@run/main_scene="res://scenes/home.tscn"@run/main_scene="res://scenes/floating_island_prototype.tscn"@' project.godot
+          grep 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
           godot --headless --path . --editor --quit
           timeout 100 godot --headless --path . res://scenes/floating_island_prototype.tscn --quit-after 15
       - name: Export real island to browser
