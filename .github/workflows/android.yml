@@ -102,3 +102,27 @@ jobs:
             echo "OMEGA probe failed in same environment"
             exit 1
           fi
+      - name: Import resources
+        run: godot --headless --path . --editor --import --quit
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          echo "=== OMEGA: export preset diagnostic ==="
+          grep -E '^(name|platform|package/|architectures/|gradle_build/)' export_presets.cfg || true
+          echo "=== OMEGA: SDK and signing file checks ==="
+          test -f /tmp/nebula-debug.keystore && echo "Debug keystore present"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/" | grep -E 'android|apk' || true
+          echo "=== OMEGA: editor SDK settings ==="
+          grep -n 'export/android/' "$HOME/.config/godot/editor_settings-4.3.tres" || true
+          echo "=== OMEGA: SDK packages and executables ==="
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          for f in "$SDK/platforms/android-34/android.jar" "$SDK/build-tools/34.0.0/aapt2" "$SDK/platform-tools/adb"; do test -e "$f" && echo "PRESENT $f" || echo "MISSING $f"; done
+          echo "=== OMEGA: Java and Android environment ==="
+          env | grep -E '^(JAVA_HOME|ANDROID_HOME|ANDROID_SDK_ROOT)=' || true
+          echo "=== OMEGA: verbose Godot export ==="
+          godot --headless --verbose --path . --export-debug Android build/NEBULA-debug.apk
+          test -s build/NEBULA-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEBULA-Android-debug
+          path: build/NEBULA-debug.apk
