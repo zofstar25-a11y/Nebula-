@@ -1,5 +1,5 @@
 """NEBULA read-only status page; supports query parameters added by browsers."""
-import json, os, threading, subprocess, tempfile, urllib.request, zipfile
+import json, os, threading, subprocess, tempfile, urllib.request, zipfile, shutil
 from pathlib import Path
 from urllib.parse import urlsplit
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -8,6 +8,14 @@ def diagnostic():
  try:
   root=Path(__file__).resolve().parents[2]
   with tempfile.TemporaryDirectory() as tmp:
+   isolated=Path(tmp)/"project"
+   isolated.mkdir()
+   for rel in ("scenes/floating_island_prototype.tscn","scripts/world/floating_island.gd","scripts/world/island_diagnostics.gd"):
+    dest=isolated/rel
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    shutil.copy2(root/rel,dest)
+   (isolated/"project.godot").write_text('[application]\nconfig/name="NEBULA isolated"\nrun/main_scene="res://scenes/floating_island_prototype.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
+   root=isolated
    archive=Path(tmp)/"godot.zip"
    print("OMEGA downloading Godot",flush=True)
    urllib.request.urlretrieve("https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip",archive)
@@ -16,7 +24,7 @@ def diagnostic():
    exe.chmod(0o755)
    for args in (["--version"],["--headless","--editor","--path",str(root),"--quit"],["--headless","--path",str(root),"res://scenes/floating_island_prototype.tscn","--quit-after","30"]):
     print("OMEGA running",args,flush=True)
-    p=subprocess.run([str(exe),*args],timeout=180,capture_output=True,text=True)
+    p=subprocess.run([str(exe),*args],timeout=45,capture_output=True,text=True)
     print(p.stdout,p.stderr,"OMEGA exit",p.returncode,flush=True)
     if p.returncode or "SCRIPT ERROR" in p.stderr:raise RuntimeError("Godot validation failed")
    print("OMEGA headless diagnostic complete; GPU not certified",flush=True)
@@ -107,6 +115,6 @@ class Handler(BaseHTTPRequestHandler):
   if not head_only:self.wfile.write(body)
  def do_GET(self):self.respond()
  def do_HEAD(self):self.respond(True)
-if os.environ.get('NEBULA_HEADLESS_DIAGNOSTIC') == '1':
+if os.environ.get('NEBULA_HEADLESS_DIAGNOSTIC', '1') == '1':
  threading.Thread(target=diagnostic,daemon=True).start()
 ThreadingHTTPServer(('0.0.0.0',int(os.environ.get('PORT','10000'))),Handler).serve_forever()
