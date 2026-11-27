@@ -87,14 +87,14 @@ func _build_island() -> void:
     add_child(ground)
 
 func _rock_point(t: float, angle: float) -> Vector3:
-    # Sharp stepped escarpments, with a visible lower tip.
-    var shoulder := pow(1.0 - t, 0.86)
-    var radius := island_radius * (0.08 + 0.92 * shoulder) * (1.0 + 0.045 * sin(angle * 5.0 + t * 8.0))
-    var cliffs := 1.0 + 0.13 * sin(angle * 7.0 + t * 11.0) + 0.10 * cos(angle * 13.0 - t * 7.0)
-    var fractures := 0.075 * sin(angle * 31.0 + t * 37.0) + 0.035 * cos(angle * 47.0 - t * 29.0)
-    radius *= cliffs + fractures
+    # V16: continuous cliff shoulders taper into a coherent deep rocky root.
+    var profile := pow(max(0.0, 1.0 - t), 1.52)
+    var root := 0.035 * (1.0 - t)
+    var ridge := 1.0 + 0.095 * sin(angle * 5.0 + 0.35) + 0.06 * cos(angle * 9.0 - 0.6)
+    var fracture := 0.045 * sin(angle * 17.0 + t * 5.0) + 0.025 * cos(angle * 29.0 - t * 8.0)
+    var radius := island_radius * (root + profile * (ridge + fracture))
     var y := -island_depth * t
-    y += (0.75 * sin(angle * 11.0 + t * 21.0) + 0.35 * cos(angle * 23.0 - t * 15.0)) * sin(PI * t)
+    y += 0.42 * sin(angle * 8.0 + t * 6.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
@@ -148,9 +148,9 @@ func _add_cliff_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
     var stone := _make_material(Color(0.43, 0.40, 0.47))
-    for i in range(44):
+    for i in range(26):
         var angle := rng.randf_range(0.0, TAU)
-        var depth := rng.randf_range(0.08, 0.90)
+        var depth := rng.randf_range(0.10, 0.74)
         var anchor := _rock_point(depth, angle)
         var slab := MeshInstance3D.new()
         slab.name = "CliffSlab_%02d" % i
@@ -221,7 +221,7 @@ func _add_mossy_rock_details() -> void:
         _make_material(Color(0.27, 0.37, 0.33)),
         _make_material(Color(0.38, 0.39, 0.34))
     ]
-    for i in range(85):
+    for i in range(52):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.08, 0.76)
         var anchor := _rock_point(depth, angle)
