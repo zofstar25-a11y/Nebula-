@@ -106,9 +106,9 @@ func _add_landscape_details() -> void:
     rng.seed = 27011
     for i in range(48):
         var angle := rng.randf_range(0.0, TAU)
-        var distance := rng.randf_range(2.5, island_radius * 0.78)
+        var distance := rng.randf_range(8.0, island_radius * 0.85)
         var pos := Vector3(cos(angle) * distance, 0.10, sin(angle) * distance)
-        var height := rng.randf_range(2.4, 4.8)
+        var height := rng.randf_range(2.8, 5.4)
         var trunk := MeshInstance3D.new()
         trunk.name = "TreeTrunk_%02d" % i
         var trunk_mesh := CylinderMesh.new()
@@ -159,7 +159,7 @@ func _add_crystal_citadel() -> void:
     for i in range(13):
         var angle := TAU * float(i) / 13.0
         var distance := 2.0 + float(i % 3) * 1.3
-        var height := 5.0 + float((i * 7) % 7) * 1.8
+        var height := 7.0 + float((i * 7) % 7) * 2.0
         var tower := MeshInstance3D.new()
         var mesh := CylinderMesh.new()
         mesh.top_radius = 0.24
@@ -181,8 +181,8 @@ func _add_crystal_citadel() -> void:
 
 func _add_palace_architecture() -> void:
     # NEBULA reference: layered ivory arcades, entrance, side towers and elevated terraces.
-    var ivory := _make_material(Color(0.77, 0.69, 0.85))
-    var violet := _make_material(Color(0.43, 0.30, 0.65))
+    var ivory := _make_material(Color(0.88, 0.78, 0.91))
+    var violet := _make_material(Color(0.55, 0.32, 0.81))
     var glow := StandardMaterial3D.new()
     glow.albedo_color = Color(0.18, 0.78, 1.0)
     glow.emission_enabled = true
@@ -221,7 +221,7 @@ func _add_palace_architecture() -> void:
             add_child(window)
     for i in range(7):
         var a := TAU * float(i) / 7.0
-        var distance := 6.5 + float(i % 2) * 1.2
+        var distance := 7.0 + float(i % 2) * 1.2
         var tower := MeshInstance3D.new()
         var body := CylinderMesh.new()
         body.top_radius = 0.53
