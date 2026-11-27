@@ -26,6 +26,28 @@ jobs:
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/nebula-debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Configure Android SDK paths for Godot
+        shell: bash
+        run: |
+          JAVA_SDK_PATH="${JAVA_HOME:-$(dirname "$(dirname "$(readlink -f "$(command -v javac)")")")}"
+          ANDROID_SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/opt/android-sdk}}"
+          echo "Java SDK: $JAVA_SDK_PATH"
+          echo "Android SDK: $ANDROID_SDK_PATH"
+          test -x "$JAVA_SDK_PATH/bin/java"
+          test -d "$ANDROID_SDK_PATH"
+          godot --headless --path . --editor --quit
+          python3 - "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" <<'PY'
+          import pathlib, sys
+          p = pathlib.Path.home() / ".config/godot/editor_settings-4.tres"
+          assert p.exists(), f"Missing Godot editor settings: {p}"
+          data = p.read_text()
+          assert "[resource]" in data
+          settings = ('export/android/java_sdk_path = "' + sys.argv[1] + '"\\n'
+                      'export/android/android_sdk_path = "' + sys.argv[2] + '"\\n')
+          settings = settings.replace('\\n', '\n')
+          data = data.replace('[resource]', '[resource]\n' + settings, 1)
+          p.write_text(data)
+          PY
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
