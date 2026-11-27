@@ -91,13 +91,13 @@ jobs:
           results = {}
           with sync_playwright() as p:
               browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
-              for name in ("test", "nebula"):
+              for name in ("test", "nebula", "flat", "probe", "camera"):
                   page = browser.new_page(viewport={"width": 873, "height": 393})
                   logs = []
                   page.on("console", lambda msg: logs.append(msg.type + ": " + msg.text))
                   page.on("pageerror", lambda err: logs.append("PAGEERROR: " + str(err)))
-                  page.goto("http://127.0.0.1:8765/" + name + ".html")
-                  page.wait_for_timeout(25000)
+                  page.goto("http://127.0.0.1:8765/" + (name + ".html" if name in ("test","nebula") else "nebula.html?omega=" + name))
+                  page.wait_for_timeout(15000)
                   page.screenshot(path="omega-evidence/" + name + ".png")
                   im = Image.open("omega-evidence/" + name + ".png").convert("RGB")
                   w,h = im.size
@@ -108,6 +108,7 @@ jobs:
                   green = sum(g>45 and g>r*1.15 and g>b*1.15 for r,g,b in outer)
                   cyan = sum(b>100 and g>80 and g>r*1.3 and b>r*1.3 for r,g,b in outer)
                   results[name] = {"red_pixels":red,"distinct_colors":len(Counter(pixels)), "outer_green":green,"outer_cyan":cyan,"console":logs}
+                  print(name, json.dumps(results[name]), flush=True)
                   page.close()
               browser.close()
           with open("omega-evidence/report.json","w") as f:
