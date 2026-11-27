@@ -143,7 +143,7 @@ func _add_cliff_details() -> void:
     # Irregular stone slabs break up the smooth cone silhouette.
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
-    var stone := _make_material(Color(0.34, 0.31, 0.40))
+    var stone := _make_material(Color(0.38, 0.36, 0.44))
     for i in range(36):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.12, 0.83)
@@ -179,12 +179,12 @@ func _add_cliff_details() -> void:
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.38, 0.85, 0.96, 0.68)
+    water.albedo_color = Color(0.42, 0.89, 1.0, 0.91)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
     for i in range(3):
-        var angle := -0.55 + float(i) * 1.65
+        var angle := 0.55 + float(i) * 0.90
         var edge := _rock_point(0.0, angle)
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var outward := Vector3(cos(angle), 0.0, sin(angle))
@@ -209,9 +209,9 @@ func _add_waterfalls() -> void:
         add_child(fall)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
-    var width := (1.0 - 0.38 * t) * (0.9 + 0.09 * sin(t * 21.0 + float(index)))
+    var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)))
     var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1)
-    return edge + Vector3.DOWN * length * t + outward * (0.35 + 1.5 * t * t) + tangent * (side * width + ripple)
+    return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
@@ -221,6 +221,6 @@ func _set_atmosphere() -> void:
     env.background_color = Color(0.39, 0.56, 0.73)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.61, 0.72, 0.85)
-    env.ambient_light_energy = 0.95
+    env.ambient_light_energy = 0.82
     environment.environment = env
     add_child(environment)
