@@ -33,13 +33,39 @@ class Handler(BaseHTTPRequestHandler):
     body=body.replace(b'</body>',probe_html.encode('utf-8')+b'</body>',1)
    self.send_response(200)
    self.send_header('Content-Type',mime)
+   self.send_header('Cross-Origin-Opener-Policy','same-origin')
+   self.send_header('Cross-Origin-Embedder-Policy','require-corp')
    self.send_header('Cache-Control','no-store')
    self.send_header('Content-Length',str(len(body)))
    self.end_headers()
    if not head_only:self.wfile.write(body)
    return
-  if path not in ('/','/health','/status','/preview'):
+  if path not in ('/','/health','/status','/audit','/preview'):
    self.send_error(404);return
+  if path=='/audit':
+   web=Path(__file__).resolve().parents[2]/'web'
+   checks={}
+   for prefix in ('test','nebula'):
+    files={ext:web/(prefix+'.'+ext) for ext in ('html','js','wasm','pck')}
+    checks[prefix]={'files':{ext:{'exists':p.is_file(),'bytes':p.stat().st_size if p.is_file() else 0} for ext,p in files.items()}}
+    checks[prefix]['valid']=all(p.is_file() and p.stat().st_size>0 for p in files.values())
+    if checks[prefix]['valid']:
+     html=files['html'].read_text(encoding='utf-8')
+     js=files['js'].read_text(encoding='utf-8',errors='replace')
+     checks[prefix]['html_links_js']=('src="'+prefix+'.js"' in html)
+     checks[prefix]['html_links_wasm']=(prefix+'.wasm' in html)
+     checks[prefix]['html_links_pck']=(prefix+'.pck' in html)
+     checks[prefix]['wasm_magic']=files['wasm'].open('rb').read(4)==bytes((0,97,115,109))
+     checks[prefix]['js_engine']=('Engine' in js)
+     checks[prefix]['valid']=all((checks[prefix][key] for key in ('html_links_js','html_links_wasm','html_links_pck','wasm_magic','js_engine')))
+   body=json.dumps({'checks':checks,'all_valid':all(x['valid'] for x in checks.values()),'note':'File integrity only; browser GPU rendering not verified'},ensure_ascii=False).encode('utf-8')
+   self.send_response(200 if all(x['valid'] for x in checks.values()) else 503)
+   self.send_header('Content-Type','application/json; charset=utf-8')
+   self.send_header('Cache-Control','no-store')
+   self.send_header('Content-Length',str(len(body)))
+   self.end_headers()
+   if not head_only:self.wfile.write(body)
+   return
   if path=='/status':
    web=Path(__file__).resolve().parents[2]/'web'
    packs={prefix:{ext:(web/(prefix+'.'+ext)).is_file() and (web/(prefix+'.'+ext)).stat().st_size>0 for ext in ('html','js','wasm','pck')} for prefix in ('nebula','test')}
