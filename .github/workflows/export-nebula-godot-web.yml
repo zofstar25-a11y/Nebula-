@@ -42,12 +42,19 @@ jobs:
           test -s web/nebula.html
           test -s web/nebula.wasm
           test -s web/nebula.pck
+      - name: Export independent minimal Godot GPU test
+        run: |
+          set -euo pipefail
+          sed -i 's@run/main_scene="res://scenes/floating_island_prototype.tscn"@run/main_scene="res://scenes/web_render_test.tscn"@' project.godot
+          godot --headless --path . --export-release "Web" web/test.html
+          test -s web/test.wasm
+          test -s web/test.pck
       - name: Publish generated web files in NEBULA repository only
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f web/nebula.html web/nebula.js web/nebula.wasm web/nebula.pck
+          git add -f web/nebula.html web/nebula.js web/nebula.wasm web/nebula.pck web/test.html web/test.js web/test.wasm web/test.pck
           git diff --cached --quiet && exit 0
           git commit -m "NEBULA: publish verified Godot Web export of original island"
           git push
