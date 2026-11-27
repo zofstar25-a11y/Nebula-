@@ -5,6 +5,7 @@ on:
       - 'scripts/world/**'
       - 'scenes/floating_island_prototype.tscn'
       - '.github/workflows/validate-island.yml'
+      - 'scripts/tools/capture_island.gd'
   workflow_dispatch:
 
 jobs:
@@ -24,3 +25,15 @@ jobs:
         run: godot --headless --path . --editor --quit
       - name: Run floating island scene in headless mode
         run: godot --headless --path . res://scenes/floating_island_prototype.tscn --quit-after 20
+      - name: Render island preview in virtual display
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb libgl1-mesa-dri libgl1
+          xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --resolution 1280x720 --script res://scripts/tools/capture_island.gd
+          test -s island-preview.png
+      - name: Upload preview for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-island-preview
+          path: island-preview.png
+          if-no-files-found: error
