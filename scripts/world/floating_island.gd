@@ -177,33 +177,50 @@ func _add_cliff_details() -> void:
         add_child(shrub)
 
 func _add_waterfalls() -> void:
-    # Three translucent cyan falls spilling over the outer rim.
+    # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.35, 0.82, 0.98, 0.74)
+    water.albedo_color = Color(0.38, 0.85, 0.96, 0.68)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
     for i in range(3):
         var angle := -0.55 + float(i) * 1.65
         var edge := _rock_point(0.0, angle)
+        var tangent := Vector3(-sin(angle), 0.0, cos(angle))
+        var outward := Vector3(cos(angle), 0.0, sin(angle))
+        var tool := SurfaceTool.new()
+        tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+        tool.set_material(water)
+        var steps := 22
+        var fall_length := 12.0 + float(i)
+        for step in range(steps):
+            var t0 := float(step) / float(steps)
+            var t1 := float(step + 1) / float(steps)
+            var p00 := _waterfall_point(edge, outward, tangent, t0, fall_length, -1.0, i)
+            var p01 := _waterfall_point(edge, outward, tangent, t0, fall_length, 1.0, i)
+            var p10 := _waterfall_point(edge, outward, tangent, t1, fall_length, -1.0, i)
+            var p11 := _waterfall_point(edge, outward, tangent, t1, fall_length, 1.0, i)
+            for v in [p00, p10, p01, p01, p10, p11]:
+                tool.add_vertex(v)
+        tool.generate_normals()
         var fall := MeshInstance3D.new()
-        fall.name = "Waterfall_%02d" % i
-        var curtain := BoxMesh.new()
-        curtain.size = Vector3(1.25, 10.5 + float(i) * 1.5, 0.12)
-        fall.mesh = curtain
-        fall.position = edge + Vector3(0, -5.1 - float(i) * 0.75, 0)
-        fall.rotation.y = -angle
-        fall.material_override = water
+        fall.name = "WaterfallRibbon_%02d" % i
+        fall.mesh = tool.commit()
         add_child(fall)
+
+func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
+    var width := (1.0 - 0.38 * t) * (0.9 + 0.09 * sin(t * 21.0 + float(index)))
+    var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1)
+    return edge + Vector3.DOWN * length * t + outward * (0.35 + 1.5 * t * t) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
     environment.name = "FantasyAtmosphere"
     var env := Environment.new()
     env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.32, 0.48, 0.65)
+    env.background_color = Color(0.39, 0.56, 0.73)
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.61, 0.72, 0.85)
-    env.ambient_light_energy = 0.75
+    env.ambient_light_energy = 0.95
     environment.environment = env
     add_child(environment)
