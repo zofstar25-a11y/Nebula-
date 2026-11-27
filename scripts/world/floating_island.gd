@@ -10,6 +10,7 @@ func _ready() -> void:
     _add_landscape_details()
     _add_crystal_citadel()
     _add_palace_architecture()
+    _add_terrace_bridges()
     _add_crystal_outcrops()
     _add_cloudscape()
     _add_cliff_details()
@@ -242,6 +243,38 @@ func _add_palace_architecture() -> void:
         roof.material_override = violet
         add_child(roof)
 
+func _add_terrace_bridges() -> void:
+    # Official multi-angle reference: pale stone arcades connecting raised garden terraces.
+    var stone := _make_material(Color(0.88, 0.77, 0.90))
+    var trim := _make_material(Color(0.54, 0.36, 0.72))
+    for side in [-1, 1]:
+        var bridge := MeshInstance3D.new()
+        var deck := BoxMesh.new()
+        deck.size = Vector3(7.2, 0.34, 1.7)
+        bridge.mesh = deck
+        bridge.position = Vector3(float(side) * 8.1, 1.25, -0.4)
+        bridge.material_override = stone
+        add_child(bridge)
+        for j in range(4):
+            var x := float(side) * (5.6 + float(j) * 1.65)
+            for z in [-0.7, 0.7]:
+                var column := MeshInstance3D.new()
+                var shaft := CylinderMesh.new()
+                shaft.top_radius = 0.15
+                shaft.bottom_radius = 0.19
+                shaft.height = 1.9
+                column.mesh = shaft
+                column.position = Vector3(x, 0.15, z - 0.4)
+                column.material_override = stone
+                add_child(column)
+            var railing := MeshInstance3D.new()
+            var rail := BoxMesh.new()
+            rail.size = Vector3(0.35, 0.18, 1.9)
+            railing.mesh = rail
+            railing.position = Vector3(x, 1.65, -0.4)
+            railing.material_override = trim
+            add_child(railing)
+
 func _add_crystal_outcrops() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27104
@@ -416,8 +449,8 @@ func _add_waterfalls() -> void:
     foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     foam.cull_mode = BaseMaterial3D.CULL_DISABLED
-    for i in range(3):
-        var angle := 0.65 + float(i) * 0.72
+    for i in range(4):
+        var angle := 0.55 + float(i) * 0.55
         var edge := _rock_point(0.0, angle)
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var outward := Vector3(cos(angle), 0.0, sin(angle))
@@ -425,7 +458,7 @@ func _add_waterfalls() -> void:
         tool.begin(Mesh.PRIMITIVE_TRIANGLES)
         tool.set_material(water)
         var steps := 48
-        var fall_length := 12.5 + float(i) * 0.6
+        var fall_length := 13.0 + float(i) * 0.6
         for step in range(steps):
             var t0 := float(step) / float(steps)
             var t1 := float(step + 1) / float(steps)
@@ -530,7 +563,7 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (1.45 - 0.24 * t) + 0.10 * sin(t * 18.0 + float(index))
+    var width := (1.6 - 0.35 * t) + 0.10 * sin(t * 18.0 + float(index))
     var ripple := 0.10 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.045 * cos(t * 61.0 + side * 7.0)
     var offset := 1.15 + 0.55 * t + 0.11 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
