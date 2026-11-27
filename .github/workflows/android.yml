@@ -37,8 +37,12 @@ jobs:
           test -d "$ANDROID_SDK_PATH"
           godot --headless --path . --editor --quit
           SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.tres"
-          test -f "$SETTINGS_FILE"
-          sed -i "/^\\[resource\\]$/a export/android/java_sdk_path = \"$JAVA_SDK_PATH\"\nexport/android/android_sdk_path = \"$ANDROID_SDK_PATH\"" "$SETTINGS_FILE"
+          mkdir -p "$(dirname "$SETTINGS_FILE")"
+          if ! test -f "$SETTINGS_FILE"; then
+            printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS_FILE"
+          fi
+          printf 'export/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" >> "$SETTINGS_FILE"
+          echo "Android editor settings configured"
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
