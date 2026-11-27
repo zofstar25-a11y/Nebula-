@@ -6,6 +6,16 @@ extends Node3D
 @export var rings: int = 13
 
 func _ready() -> void:
+    # Initialize camera and atmosphere before expensive procedural generation.
+    var camera := get_node_or_null("PreviewCamera") as Camera3D
+    if camera:
+        camera.position = Vector3(0, 8, 32)
+        camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
+        camera.current = true
+    _set_atmosphere()
+    call_deferred("_build_full_island")
+
+func _build_full_island() -> void:
     _build_island()
     _add_landscape_details()
     _add_crystal_citadel()
@@ -22,11 +32,7 @@ func _ready() -> void:
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
-    var camera := get_node_or_null("PreviewCamera") as Camera3D
-    if camera:
-        camera.position = Vector3(0, 8, 32)
-        camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
-    _set_atmosphere()
+    print("NEBULA_ISLAND_BUILT children=", get_child_count())
 
 func _make_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
