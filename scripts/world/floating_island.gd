@@ -154,10 +154,10 @@ func _add_crystal_citadel() -> void:
     glow.emission_enabled = true
     glow.emission = Color(0.08, 0.55, 1.0)
     glow.emission_energy_multiplier = 2.8
-    for i in range(9):
-        var angle := TAU * float(i) / 9.0
+    for i in range(13):
+        var angle := TAU * float(i) / 13.0
         var distance := 2.0 + float(i % 3) * 1.3
-        var height := 4.0 + float((i * 7) % 5) * 1.6
+        var height := 5.0 + float((i * 7) % 7) * 1.8
         var tower := MeshInstance3D.new()
         var mesh := CylinderMesh.new()
         mesh.top_radius = 0.24
