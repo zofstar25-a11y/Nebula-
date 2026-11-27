@@ -36,15 +36,9 @@ jobs:
           test -x "$JAVA_SDK_PATH/bin/java"
           test -d "$ANDROID_SDK_PATH"
           godot --headless --path . --editor --quit
-          ruby - "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" <<'RB'
-          path = File.join(Dir.home, ".config/godot/editor_settings-4.tres")
-          abort "Missing Godot editor settings: #{path}" unless File.file?(path)
-          data = File.read(path)
-          abort "Invalid Godot editor settings" unless data.include?("[resource]")
-          settings = "export/android/java_sdk_path = \"#{ARGV[0]}\"\nexport/android/android_sdk_path = \"#{ARGV[1]}\"\n"
-          data.sub!("[resource]", "[resource]\n" + settings)
-          File.write(path, data)
-          RB
+          SETTINGS_FILE="$HOME/.config/godot/editor_settings-4.tres"
+          test -f "$SETTINGS_FILE"
+          sed -i "/^\\[resource\\]$/a export/android/java_sdk_path = \"$JAVA_SDK_PATH\"\nexport/android/android_sdk_path = \"$ANDROID_SDK_PATH\"" "$SETTINGS_FILE"
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
