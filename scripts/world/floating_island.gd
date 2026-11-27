@@ -578,7 +578,7 @@ func _add_waterfall_spray() -> void:
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var fall_length := 13.0 + float(i) * 0.6
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
-        for j in range(58):
+        for j in range(78):
             var droplet := MeshInstance3D.new()
             droplet.name = "FallSpray_%02d_%02d" % [i, j]
             var mesh := SphereMesh.new()
