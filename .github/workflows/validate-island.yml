@@ -6,6 +6,7 @@ on:
       - 'scenes/floating_island_prototype.tscn'
       - '.github/workflows/validate-island.yml'
       - 'scripts/tools/capture_island.gd'
+      - 'references/**'
   workflow_dispatch:
 
 jobs:
@@ -31,11 +32,22 @@ jobs:
           sudo apt-get install -y xvfb libgl1-mesa-dri libgl1
           xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --rendering-driver opengl3 --resolution 1280x720 --script res://scripts/tools/capture_island.gd
           test -s island-preview.png
+      - name: Check official multi-angle reference availability
+        run: |
+          test -s references/REFERENCE-ILE-CENTRALE.md
+          if test -s references/nebula-central-island-multiangles.png; then
+            echo "Multi-angle image present; manual visual comparison required."
+            echo "REFERENCE_IMAGE_PRESENT=true" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Multi-angle image not yet in repository: visual fidelity is NOT validated."
+            echo "REFERENCE_IMAGE_PRESENT=false" >> "$GITHUB_ENV"
+          fi
       - name: Upload preview for visual review
         uses: actions/upload-artifact@v4
         with:
           name: nebula-island-preview
           path: |
             island-preview.png
-            file_000000009a20821088b46859a746f558.png
+            references/REFERENCE-ILE-CENTRALE.md
+            references/nebula-central-island-multiangles.png
           if-no-files-found: error
