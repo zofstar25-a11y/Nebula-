@@ -86,7 +86,7 @@ jobs:
         shell: bash
         run: |
           P="$(mktemp -d)"
-          printf 'config_version=5\n[application]\nconfig/name="OmegaProbe"\nrun/main_scene="res://main.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > "$P/project.godot"
+          printf 'config_version=5\n[application]\nconfig/name="OmegaProbe"\nrun/main_scene="res://main.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\ntextures/vram_compression/import_etc2_astc=true\n' > "$P/project.godot"
           printf '[gd_scene format=3]\n[node name="Main" type="Node"]\n' > "$P/main.tscn"
           cp export_presets.cfg "$P/export_presets.cfg"
           sed -i 's/org.nebula.game/org.omega.probe/g' "$P/export_presets.cfg"
