@@ -9,6 +9,7 @@ func _ready() -> void:
     _build_island()
     _add_landscape_details()
     _add_crystal_citadel()
+    _add_cloudscape()
     _add_cliff_details()
     _add_ground_details()
     _add_mossy_rock_details()
@@ -176,6 +177,26 @@ func _add_crystal_citadel() -> void:
         crystal.material_override = glow
         add_child(crystal)
 
+func _add_cloudscape() -> void:
+    # V24: distant cloud layers and secondary floating fragments.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27024
+    var mist := StandardMaterial3D.new()
+    mist.albedo_color = Color(0.48, 0.40, 0.72, 0.34)
+    mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    for i in range(46):
+        var cloud := MeshInstance3D.new()
+        var puff := SphereMesh.new()
+        puff.radial_segments = 12
+        puff.rings = 6
+        puff.radius = rng.randf_range(2.8, 6.0)
+        cloud.mesh = puff
+        cloud.scale = Vector3(rng.randf_range(1.4, 2.8), rng.randf_range(0.22, 0.48), rng.randf_range(0.8, 1.6))
+        cloud.position = Vector3(rng.randf_range(-65.0, 65.0), rng.randf_range(-18.0, -11.0), rng.randf_range(-35.0, -15.0))
+        cloud.material_override = mist
+        add_child(cloud)
+
 func _add_cliff_details() -> void:
     # Irregular stone slabs break up the smooth cone silhouette.
     var rng := RandomNumberGenerator.new()
@@ -223,8 +244,8 @@ func _add_ground_details() -> void:
         _make_material(Color(0.16, 0.35, 0.25))
     ]
     var petals := [
-        _make_material(Color(0.72, 0.53, 0.79)),
-        _make_material(Color(0.85, 0.76, 0.43))
+        _make_material(Color(0.95, 0.24, 0.78)),
+        _make_material(Color(0.48, 0.72, 0.99))
     ]
     for i in range(160):
         var angle := rng.randf_range(0.0, TAU)
