@@ -18,6 +18,9 @@ class Handler(BaseHTTPRequestHandler):
     self.send_error(404,'Godot Web export not deployed');return
    mime={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','wasm':'application/wasm','pck':'application/octet-stream'}[name.rsplit('.',1)[-1]]
    body=source.read_bytes()
+   if name=='nebula.html':
+    marker=b'<div id="nebula-version" style="position:fixed;z-index:99999;top:8px;left:8px;right:8px;padding:9px 12px;border-radius:8px;background:rgba(9,17,36,.87);color:#fff;font:13px system-ui;pointer-events:none">NEBULA GODOT | diagnostic Web v2 | 27/11 | Si l ile manque, envoyer une capture</div>'
+    body=body.replace(b'<body>',b'<body>'+marker,1)
    self.send_response(200)
    self.send_header('Content-Type',mime)
    self.send_header('Cache-Control','no-store')
