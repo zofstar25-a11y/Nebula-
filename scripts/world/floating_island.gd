@@ -102,7 +102,7 @@ func _rock_point(t: float, angle: float) -> Vector3:
     var lobes := 1.0 + 0.19 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.22 * sin(angle * 11.0 + t * 3.0) + 0.13 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
-    var y := -island_depth * t + 0.95 * sin(angle * 6.0 + t * 8.0) * sin(PI * t) + 0.32 * sin(angle * 15.0 + t * 17.0) * sin(PI * t)
+    var y := -island_depth * (t + 0.06 * sin(t * PI)) + 0.95 * sin(angle * 6.0 + t * 8.0) * sin(PI * t) + 0.32 * sin(angle * 15.0 + t * 17.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
