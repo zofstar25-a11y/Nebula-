@@ -191,7 +191,7 @@ func _add_palace_architecture() -> void:
     glow.albedo_color = Color(0.18, 0.78, 1.0)
     glow.emission_enabled = true
     glow.emission = Color(0.12, 0.64, 1.0)
-    glow.emission_energy_multiplier = 2.0
+    glow.emission_energy_multiplier = 2.6
     for level in range(3):
         var base := MeshInstance3D.new()
         var floor_mesh := CylinderMesh.new()
