@@ -102,7 +102,7 @@ func _rock_point(t: float, angle: float) -> Vector3:
 func _add_landscape_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27011
-    for i in range(28):
+    for i in range(48):
         var angle := rng.randf_range(0.0, TAU)
         var distance := rng.randf_range(2.5, island_radius * 0.78)
         var pos := Vector3(cos(angle) * distance, 0.10, sin(angle) * distance)
@@ -118,7 +118,7 @@ func _add_landscape_details() -> void:
         trunk.material_override = _make_material(Color(0.26, 0.17, 0.13))
         add_child(trunk)
         var foliage := _make_material(Color(0.70 + rng.randf_range(0.0, 0.22), 0.17 + rng.randf_range(0.0, 0.18), 0.58 + rng.randf_range(0.0, 0.25)))
-        for tier in range(3):
+        for tier in range(4):
             var crown := MeshInstance3D.new()
             crown.name = "TreeFoliage_%02d_%d" % [i, tier]
             var blossom := SphereMesh.new()
@@ -127,7 +127,7 @@ func _add_landscape_details() -> void:
             blossom.radius = 0.82 + (2 - tier) * 0.18
             blossom.height = 1.65
             crown.mesh = blossom
-            crown.position = pos + Vector3(0, height * (0.52 + 0.19 * tier), 0)
+            crown.position = pos + Vector3(0, height * (0.48 + 0.15 * tier), 0)
             crown.material_override = foliage
             add_child(crown)
     for i in range(19):
