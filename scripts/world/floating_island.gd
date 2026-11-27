@@ -9,6 +9,7 @@ func _ready() -> void:
     _build_island()
     _add_landscape_details()
     _add_cliff_details()
+    _add_waterfalls()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 9, 39)
@@ -127,6 +128,8 @@ func _add_landscape_details() -> void:
         var rock := MeshInstance3D.new()
         rock.name = "FloatingRock_%02d" % i
         var rock_mesh := SphereMesh.new()
+        rock_mesh.radial_segments = 6
+        rock_mesh.rings = 3
         rock_mesh.radius = rng.randf_range(0.5, 1.4)
         rock_mesh.height = rng.randf_range(0.7, 2.4)
         rock.mesh = rock_mesh
@@ -147,9 +150,13 @@ func _add_cliff_details() -> void:
         var anchor := _rock_point(depth, angle)
         var slab := MeshInstance3D.new()
         slab.name = "CliffSlab_%02d" % i
-        var prism := PrismMesh.new()
-        prism.size = Vector3(rng.randf_range(1.0, 3.0), rng.randf_range(2.0, 5.0), rng.randf_range(0.8, 2.4))
+        var prism := SphereMesh.new()
+        prism.radial_segments = 5
+        prism.rings = 2
+        prism.radius = 1.0
+        prism.height = 2.0
         slab.mesh = prism
+        slab.scale = Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(1.4, 3.0), rng.randf_range(0.5, 1.2))
         slab.position = anchor
         slab.rotation = Vector3(rng.randf_range(-0.5, 0.5), -angle, rng.randf_range(-0.4, 0.4))
         slab.material_override = stone
@@ -168,6 +175,26 @@ func _add_cliff_details() -> void:
         shrub.position = Vector3(cos(angle) * distance, 0.36, sin(angle) * distance)
         shrub.material_override = foliage
         add_child(shrub)
+
+func _add_waterfalls() -> void:
+    # Three translucent cyan falls spilling over the outer rim.
+    var water := StandardMaterial3D.new()
+    water.albedo_color = Color(0.35, 0.82, 0.98, 0.74)
+    water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    water.cull_mode = BaseMaterial3D.CULL_DISABLED
+    for i in range(3):
+        var angle := -0.55 + float(i) * 1.65
+        var edge := _rock_point(0.0, angle)
+        var fall := MeshInstance3D.new()
+        fall.name = "Waterfall_%02d" % i
+        var curtain := BoxMesh.new()
+        curtain.size = Vector3(1.25, 10.5 + float(i) * 1.5, 0.12)
+        fall.mesh = curtain
+        fall.position = edge + Vector3(0, -5.1 - float(i) * 0.75, 0)
+        fall.rotation.y = -angle
+        fall.material_override = water
+        add_child(fall)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
