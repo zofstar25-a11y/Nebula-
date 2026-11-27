@@ -201,7 +201,7 @@ func _add_cliff_details() -> void:
     # Irregular stone slabs break up the smooth cone silhouette.
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
-    var stone := _make_material(Color(0.43, 0.40, 0.47))
+    var stone := _make_material(Color(0.35, 0.31, 0.53))
     for i in range(26):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.10, 0.74)
@@ -270,8 +270,8 @@ func _add_mossy_rock_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27021
     var stones := [
-        _make_material(Color(0.32, 0.35, 0.39)),
-        _make_material(Color(0.46, 0.43, 0.45)),
+        _make_material(Color(0.24, 0.29, 0.49)),
+        _make_material(Color(0.47, 0.35, 0.60)),
         _make_material(Color(0.27, 0.37, 0.33)),
         _make_material(Color(0.38, 0.39, 0.34))
     ]
