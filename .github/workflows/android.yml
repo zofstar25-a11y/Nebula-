@@ -73,6 +73,25 @@ jobs:
           "$SDKMANAGER" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0"
           test -f "$SDK/platforms/android-34/android.jar"
           test -x "$SDK/build-tools/34.0.0/aapt2"
+      - name: OMEGA isolated minimal project export
+        shell: bash
+        run: |
+          P="$(mktemp -d)"
+          printf 'config_version=5\n[application]\nconfig/name="OmegaProbe"\nrun/main_scene="res://main.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n' > "$P/project.godot"
+          printf '[gd_scene format=3]\n[node name="Main" type="Node"]\n' > "$P/main.tscn"
+          cp export_presets.cfg "$P/export_presets.cfg"
+          sed -i 's/org.nebula.game/org.omega.probe/g' "$P/export_presets.cfg"
+          godot --headless --path "$P" --editor --import --quit
+          set +e
+          godot --headless --verbose --path "$P" --export-debug Android "$P/probe.apk"
+          RC=$?
+          set -e
+          echo "OMEGA probe exit=$RC"
+          if test "$RC" -eq 0 && test -s "$P/probe.apk"; then
+            echo "OMEGA probe APK produced"
+          else
+            echo "OMEGA probe failed in same environment"
+          fi
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
