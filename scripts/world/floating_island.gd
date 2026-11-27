@@ -239,7 +239,7 @@ func _add_palace_architecture() -> void:
         var spire := CylinderMesh.new()
         spire.top_radius = 0.0
         spire.bottom_radius = 0.84
-        spire.height = 2.6
+        spire.height = 3.4
         roof.mesh = spire
         roof.position = tower.position + Vector3.UP * (body.height * 0.5 + 1.3)
         roof.material_override = violet
