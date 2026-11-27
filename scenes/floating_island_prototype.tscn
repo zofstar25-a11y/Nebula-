@@ -1,8 +1,8 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/world/floating_island.gd" id="1_island"]
 
-[node name="FloatingIslandPrototype" type="Node3D"]
+[ext_resource type="Script" path="res://scripts/world/island_diagnostics.gd" id="2_diag"]\n\n[node name="FloatingIslandPrototype" type="Node3D"]
 script = ExtResource("1_island")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
@@ -12,3 +12,4 @@ light_energy = 1.25
 [node name="PreviewCamera" type="Camera3D" parent="."]
 transform = Transform3D(0.866025, -0.218508, 0.449, 0, 0.899, 0.438, -0.5, -0.379, 0.779, 0, 12, 28)
 current = true
+\n[node name="IslandDiagnostics" type="CanvasLayer" parent="."]\nscript = ExtResource("2_diag")\n
