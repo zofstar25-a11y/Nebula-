@@ -11,12 +11,14 @@ func _ready() -> void:
     _add_crystal_citadel()
     _add_palace_architecture()
     _add_terrace_bridges()
+    _add_palace_gothic_details()
     _add_crystal_outcrops()
     _add_cloudscape()
     _add_cliff_details()
     _add_ground_details()
     _add_mossy_rock_details()
     _add_cliff_strata()
+    _add_cliff_fins()
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
@@ -275,6 +277,49 @@ func _add_terrace_bridges() -> void:
             railing.material_override = trim
             add_child(railing)
 
+func _add_palace_gothic_details() -> void:
+    # Multi-angle reference: vertical ivory tracery, pointed arch portals and violet finials.
+    var ivory := _make_material(Color(0.91, 0.82, 0.94))
+    var blue := StandardMaterial3D.new()
+    blue.albedo_color = Color(0.27, 0.74, 1.0)
+    blue.emission_enabled = true
+    blue.emission = Color(0.13, 0.57, 0.95)
+    blue.emission_energy_multiplier = 1.8
+    for level in range(3):
+        var count := 12 - level * 2
+        var radius := 4.8 - float(level) * 1.35
+        for j in range(count):
+            var a := TAU * (float(j) + 0.5) / float(count)
+            var center := Vector3(cos(a) * radius, 2.0 + float(level) * 2.7, sin(a) * radius)
+            var lancet := MeshInstance3D.new()
+            var tip := CylinderMesh.new()
+            tip.top_radius = 0.0
+            tip.bottom_radius = 0.36
+            tip.height = 1.35
+            lancet.mesh = tip
+            lancet.position = center + Vector3.UP * 0.65
+            lancet.material_override = ivory
+            add_child(lancet)
+            var glass := MeshInstance3D.new()
+            var pane := SphereMesh.new()
+            pane.radius = 0.24
+            pane.height = 0.78
+            glass.mesh = pane
+            glass.position = center + Vector3.UP * 0.04
+            glass.material_override = blue
+            add_child(glass)
+    for j in range(8):
+        var a := TAU * float(j) / 8.0
+        var spire := MeshInstance3D.new()
+        var point := CylinderMesh.new()
+        point.top_radius = 0.0
+        point.bottom_radius = 0.35
+        point.height = 2.6
+        spire.mesh = point
+        spire.position = Vector3(cos(a) * 2.1, 9.2, sin(a) * 2.1)
+        spire.material_override = ivory
+        add_child(spire)
+
 func _add_crystal_outcrops() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27104
@@ -437,6 +482,30 @@ func _add_cliff_strata() -> void:
         ledge.material_override = layers[i % layers.size()]
         add_child(ledge)
 
+func _add_cliff_fins() -> void:
+    # Reference side/underside views: irregular tapered rocky roots below the rim.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27310
+    var tones := [
+        _make_material(Color(0.37, 0.32, 0.49)),
+        _make_material(Color(0.48, 0.40, 0.56)),
+        _make_material(Color(0.30, 0.29, 0.46))
+    ]
+    for i in range(46):
+        var angle := rng.randf_range(0.0, TAU)
+        var depth := rng.randf_range(0.28, 0.78)
+        var anchor := _rock_point(depth, angle)
+        var root := MeshInstance3D.new()
+        var mesh := CylinderMesh.new()
+        mesh.top_radius = rng.randf_range(0.42, 1.05)
+        mesh.bottom_radius = 0.03
+        mesh.height = rng.randf_range(1.8, 4.5)
+        root.mesh = mesh
+        root.position = anchor + Vector3.DOWN * mesh.height * 0.38
+        root.rotation.z = rng.randf_range(-0.22, 0.22)
+        root.material_override = tones[i % tones.size()]
+        add_child(root)
+
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
@@ -485,7 +554,7 @@ func _add_waterfalls() -> void:
                 var a := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center, i)
                 var b := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center + 0.042, i)
                 var c := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center, i)
-                var d := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center + 0.065, i)
+                var d := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center + 0.042, i)
                 for v in [a, c, b, b, c, d]:
                     filament.add_vertex(v + outward * 0.035)
             filament.generate_normals()
@@ -502,12 +571,12 @@ func _add_waterfall_spray() -> void:
     mist.albedo_color = Color(0.77, 0.95, 1.0, 0.50)
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    for i in range(3):
-        var angle := 0.65 + float(i) * 0.72
+    for i in range(4):
+        var angle := 0.55 + float(i) * 0.55
         var edge := _rock_point(0.0, angle)
         var outward := Vector3(cos(angle), 0.0, sin(angle))
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
-        var fall_length := 12.5 + float(i) * 0.6
+        var fall_length := 13.0 + float(i) * 0.6
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
         for j in range(58):
             var droplet := MeshInstance3D.new()
@@ -564,8 +633,8 @@ func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: floa
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
     var width := (1.6 - 0.35 * t) + 0.10 * sin(t * 18.0 + float(index))
-    var ripple := 0.10 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.045 * cos(t * 61.0 + side * 7.0)
-    var offset := 1.15 + 0.55 * t + 0.11 * sin(t * 13.0 + float(index))
+    var ripple := 0.16 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
+    var offset := 1.15 + 0.7 * t + 0.15 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
