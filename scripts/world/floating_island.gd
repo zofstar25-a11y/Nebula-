@@ -221,7 +221,7 @@ func _add_cliff_details() -> void:
         add_child(slab)
     # Low poly shrubs and varied ground cover for visual depth.
     var foliage := _make_material(Color(0.14, 0.40, 0.30))
-    for i in range(65):
+    for i in range(110):
         var angle := rng.randf_range(0.0, TAU)
         var distance := rng.randf_range(1.5, island_radius * 0.72)
         var shrub := MeshInstance3D.new()
@@ -247,7 +247,7 @@ func _add_ground_details() -> void:
         _make_material(Color(0.95, 0.24, 0.78)),
         _make_material(Color(0.48, 0.72, 0.99))
     ]
-    for i in range(160):
+    for i in range(360):
         var angle := rng.randf_range(0.0, TAU)
         var distance := sqrt(rng.randf()) * island_radius * 0.76
         var plant := MeshInstance3D.new()
