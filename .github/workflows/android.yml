@@ -36,18 +36,15 @@ jobs:
           test -x "$JAVA_SDK_PATH/bin/java"
           test -d "$ANDROID_SDK_PATH"
           godot --headless --path . --editor --quit
-          python3 - "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" <<'PY'
-          import pathlib, sys
-          p = pathlib.Path.home() / ".config/godot/editor_settings-4.tres"
-          assert p.exists(), f"Missing Godot editor settings: {p}"
-          data = p.read_text()
-          assert "[resource]" in data
-          settings = ('export/android/java_sdk_path = "' + sys.argv[1] + '"\\n'
-                      'export/android/android_sdk_path = "' + sys.argv[2] + '"\\n')
-          settings = settings.replace('\\n', '\n')
-          data = data.replace('[resource]', '[resource]\n' + settings, 1)
-          p.write_text(data)
-          PY
+          ruby - "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" <<'RB'
+          path = File.join(Dir.home, ".config/godot/editor_settings-4.tres")
+          abort "Missing Godot editor settings: #{path}" unless File.file?(path)
+          data = File.read(path)
+          abort "Invalid Godot editor settings" unless data.include?("[resource]")
+          settings = "export/android/java_sdk_path = \"#{ARGV[0]}\"\nexport/android/android_sdk_path = \"#{ARGV[1]}\"\n"
+          data.sub!("[resource]", "[resource]\n" + settings)
+          File.write(path, data)
+          RB
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
