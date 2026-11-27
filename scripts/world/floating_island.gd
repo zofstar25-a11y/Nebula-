@@ -260,7 +260,7 @@ func _add_waterfalls() -> void:
         tool.begin(Mesh.PRIMITIVE_TRIANGLES)
         tool.set_material(water)
         var steps := 22
-        var fall_length := 10.5 + float(i)
+        var fall_length := 12.5 + float(i) * 0.6
         for step in range(steps):
             var t0 := float(step) / float(steps)
             var t1 := float(step + 1) / float(steps)
@@ -305,22 +305,22 @@ func _add_waterfall_spray() -> void:
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     for i in range(3):
-        var angle := 0.55 + float(i) * 0.90
+        var angle := 0.65 + float(i) * 0.72
         var edge := _rock_point(0.0, angle)
         var outward := Vector3(cos(angle), 0.0, sin(angle))
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
-        var fall_length := 12.0 + float(i)
+        var fall_length := 10.5 + float(i)
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
-        for j in range(26):
+        for j in range(58):
             var droplet := MeshInstance3D.new()
             droplet.name = "FallSpray_%02d_%02d" % [i, j]
             var mesh := SphereMesh.new()
             mesh.radial_segments = 6
             mesh.rings = 3
-            mesh.radius = rng.randf_range(0.08, 0.28)
+            mesh.radius = rng.randf_range(0.09, 0.38)
             mesh.height = mesh.radius * rng.randf_range(1.2, 2.3)
             droplet.mesh = mesh
-            droplet.position = base + tangent * rng.randf_range(-2.0, 2.0) + outward * rng.randf_range(-0.5, 1.6) + Vector3.UP * rng.randf_range(-1.2, 1.8)
+            droplet.position = base + tangent * rng.randf_range(-2.4, 2.4) + outward * rng.randf_range(-0.5, 1.6) + Vector3.UP * rng.randf_range(-1.2, 1.8)
             droplet.material_override = mist
             add_child(droplet)
 
@@ -333,7 +333,7 @@ func _add_waterfall_sources() -> void:
     pool_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     var rim_material := _make_material(Color(0.22, 0.41, 0.29))
     for i in range(3):
-        var angle := 0.55 + float(i) * 0.90
+        var angle := 0.65 + float(i) * 0.72
         var edge := _rock_point(0.0, angle)
         var inward := Vector3(-cos(angle), 0.0, -sin(angle))
         var source := edge + inward * 2.2 + Vector3.UP * 0.16
@@ -365,9 +365,9 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (1.02 - 0.16 * t) + 0.045 * sin(t * 14.0 + float(index))
+    var width := (1.28 - 0.13 * t) + 0.065 * sin(t * 14.0 + float(index))
     var ripple := 0.075 * sin(t * 23.0 + float(index) * 1.7) + 0.035 * cos(t * 49.0 + side * 3.0)
-    var offset := 1.05 + 0.28 * t + 0.06 * sin(t * 11.0 + float(index))
+    var offset := 1.15 + 0.32 * t + 0.06 * sin(t * 11.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
