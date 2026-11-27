@@ -167,7 +167,7 @@ func _add_crystal_citadel() -> void:
         var tower := MeshInstance3D.new()
         var mesh := CylinderMesh.new()
         mesh.top_radius = 0.24
-        mesh.bottom_radius = 0.56
+        mesh.bottom_radius = 0.47
         mesh.height = height
         tower.mesh = mesh
         tower.position = Vector3(cos(angle) * distance, height * 0.5, sin(angle) * distance)
