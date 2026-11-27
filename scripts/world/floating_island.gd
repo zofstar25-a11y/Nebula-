@@ -13,6 +13,7 @@ func _ready() -> void:
     _add_mossy_rock_details()
     _add_waterfalls()
     _add_waterfall_spray()
+    _add_waterfall_sources()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 9, 39)
@@ -322,6 +323,42 @@ func _add_waterfall_spray() -> void:
             droplet.position = base + tangent * rng.randf_range(-2.0, 2.0) + outward * rng.randf_range(-0.5, 1.6) + Vector3.UP * rng.randf_range(-1.2, 1.8)
             droplet.material_override = mist
             add_child(droplet)
+
+func _add_waterfall_sources() -> void:
+    # V13: shallow turquoise pools at the top of each waterfall.
+    var pool_material := StandardMaterial3D.new()
+    pool_material.albedo_color = Color(0.23, 0.68, 0.77, 0.82)
+    pool_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    pool_material.roughness = 0.18
+    pool_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var rim_material := _make_material(Color(0.22, 0.41, 0.29))
+    for i in range(3):
+        var angle := 0.55 + float(i) * 0.90
+        var edge := _rock_point(0.0, angle)
+        var inward := Vector3(-cos(angle), 0.0, -sin(angle))
+        var source := edge + inward * 2.2 + Vector3.UP * 0.16
+        var pool := MeshInstance3D.new()
+        pool.name = "WaterfallSourcePool_%02d" % i
+        var disc := CylinderMesh.new()
+        disc.top_radius = 2.2
+        disc.bottom_radius = 2.2
+        disc.height = 0.08
+        pool.mesh = disc
+        pool.position = source
+        pool.material_override = pool_material
+        add_child(pool)
+        for j in range(9):
+            var a := TAU * float(j) / 9.0
+            var tuft := MeshInstance3D.new()
+            tuft.name = "SourceReeds_%02d_%02d" % [i, j]
+            var reed := CylinderMesh.new()
+            reed.top_radius = 0.0
+            reed.bottom_radius = 0.16
+            reed.height = 0.65 + 0.12 * sin(float(j) * 2.0)
+            tuft.mesh = reed
+            tuft.position = source + Vector3(cos(a) * 2.35, 0.3, sin(a) * 2.35)
+            tuft.material_override = rim_material
+            add_child(tuft)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     var width := (1.0 + 0.12 * t + 0.09 * sin(t * 9.0 + float(index))) * (1.35 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
