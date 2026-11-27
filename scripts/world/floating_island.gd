@@ -20,8 +20,8 @@ func _ready() -> void:
     _add_waterfall_sources()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
-        camera.position = Vector3(0, 9, 39)
-        camera.look_at(Vector3(0, -7, 0), Vector3.UP)
+        camera.position = Vector3(0, 8, 32)
+        camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
     _set_atmosphere()
 
 func _make_material(color: Color) -> StandardMaterial3D:
@@ -272,15 +272,15 @@ func _add_cloudscape() -> void:
     mist.albedo_color = Color(0.60, 0.49, 0.80, 0.20)
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    for i in range(85):
+    for i in range(46):
         var cloud := MeshInstance3D.new()
         var puff := SphereMesh.new()
         puff.radial_segments = 12
         puff.rings = 6
         puff.radius = rng.randf_range(3.8, 7.5)
         cloud.mesh = puff
-        cloud.scale = Vector3(rng.randf_range(1.2, 2.2), rng.randf_range(0.65, 1.0), rng.randf_range(1.0, 1.8))
-        cloud.position = Vector3(rng.randf_range(-65.0, 65.0), rng.randf_range(-21.0, -13.0), rng.randf_range(-45.0, -24.0))
+        cloud.scale = Vector3(rng.randf_range(0.85, 1.4), rng.randf_range(0.55, 0.9), rng.randf_range(0.8, 1.4))
+        cloud.position = Vector3(rng.randf_range(-55.0, 55.0), rng.randf_range(-25.0, -17.0), rng.randf_range(-38.0, -24.0))
         cloud.material_override = mist
         add_child(cloud)
 
@@ -515,8 +515,16 @@ func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
     environment.name = "FantasyAtmosphere"
     var env := Environment.new()
-    env.background_mode = Environment.BG_COLOR
-    env.background_color = Color(0.055, 0.028, 0.14)
+    env.background_mode = Environment.BG_SKY
+    var sky := Sky.new()
+    var sky_material := ProceduralSkyMaterial.new()
+    sky_material.sky_top_color = Color(0.035, 0.014, 0.13)
+    sky_material.sky_horizon_color = Color(0.31, 0.17, 0.49)
+    sky_material.ground_bottom_color = Color(0.09, 0.035, 0.19)
+    sky_material.ground_horizon_color = Color(0.34, 0.23, 0.54)
+    sky_material.use_debanding = true
+    sky.sky_material = sky_material
+    env.sky = sky
     env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
     env.ambient_light_color = Color(0.46, 0.42, 0.78)
     env.ambient_light_energy = 1.2
