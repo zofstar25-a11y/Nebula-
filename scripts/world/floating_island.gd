@@ -56,6 +56,18 @@ func _build_full_island() -> void:
             for child in get_children():
                 if child is MeshInstance3D and child.name != "WebGLVisibilityProbe":
                     child.hide()
+        elif mode == "near":
+            var cam := get_node("PreviewCamera") as Camera3D
+            cam.near = 0.5
+            cam.far = 180.0
+        elif mode == "noshadow":
+            for child in get_children():
+                if child is Light3D:
+                    child.shadow_enabled = false
+        elif mode == "core":
+            for child in get_children():
+                if child is MeshInstance3D and child.name not in ["WebGLVisibilityProbe", "MassiveJaggedCliffs", "IrregularGrassPlateau"]:
+                    child.hide()
         elif mode == "camera":
             var cam := get_node("PreviewCamera") as Camera3D
             cam.global_position = Vector3(0, 15, 55)
@@ -67,6 +79,13 @@ func _build_full_island() -> void:
         await get_tree().process_frame
         var active := get_viewport().get_camera_3d()
         var probe := get_node("WebGLVisibilityProbe") as MeshInstance3D
+        var ray_start := active.global_position
+        var ray_end := probe.global_position
+        for child in get_children():
+            if child is MeshInstance3D and child != probe and child.visible and child.mesh:
+                var inv := child.global_transform.affine_inverse()
+                if child.get_aabb().intersects_segment(inv * ray_start, inv * ray_end) != null:
+                    print("OMEGA potential occluder=", child.name, " bounds=", child.get_aabb(), " position=", child.global_position)
         print("OMEGA mode=", mode, " camera=", active, " projection=", active.unproject_position(probe.global_position), " behind=", active.is_position_behind(probe.global_position), " mask=", active.cull_mask, " layers=", probe.layers)
 
 func _make_material(color: Color) -> StandardMaterial3D:
