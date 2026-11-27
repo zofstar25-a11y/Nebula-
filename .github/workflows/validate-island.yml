@@ -1,0 +1,26 @@
+name: Validate NEBULA floating island
+on:
+  push:
+    paths:
+      - 'scripts/world/**'
+      - 'scenes/floating_island_prototype.tscn'
+      - '.github/workflows/validate-island.yml'
+  workflow_dispatch:
+
+jobs:
+  validate-island:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.3
+        run: |
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x /tmp/Godot_v4.3-stable_linux.x86_64
+          sudo mv /tmp/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          godot --version
+      - name: Import project and validate scripts
+        run: godot --headless --path . --editor --quit
+      - name: Run floating island scene in headless mode
+        run: godot --headless --path . res://scenes/floating_island_prototype.tscn --quit-after 20
