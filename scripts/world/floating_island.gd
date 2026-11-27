@@ -244,8 +244,8 @@ func _add_ground_details() -> void:
         _make_material(Color(0.16, 0.35, 0.25))
     ]
     var petals := [
-        _make_material(Color(0.95, 0.24, 0.78)),
-        _make_material(Color(0.48, 0.72, 0.99))
+        _make_material(Color(1.0, 0.36, 0.78)),
+        _make_material(Color(0.48, 0.85, 1.0))
     ]
     for i in range(360):
         var angle := rng.randf_range(0.0, TAU)
@@ -275,7 +275,7 @@ func _add_mossy_rock_details() -> void:
         _make_material(Color(0.27, 0.37, 0.33)),
         _make_material(Color(0.38, 0.39, 0.34))
     ]
-    for i in range(52):
+    for i in range(78):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.08, 0.76)
         var anchor := _rock_point(depth, angle)
