@@ -1,0 +1,11 @@
+# NEBULA — Stratégie OMEGA 0 € (27/11/2026)
+- Source visuelle prioritaire : references/nebula-central-island-multiangles.png
+- Conserver le dépôt privé et ne jamais toucher à scenes/home.tscn.
+- Plan 1 : GitHub Actions manuel, Blender 4.x, timeout 8 min, 1 seul job, artefacts 1 jour, sans déclenchement sur push.
+- Le premier test ne constitue PAS une reconstruction fidèle ni une validation artistique.
+- Avant déclenchement : confirmer sur GitHub que le dépassement payant est bloqué / plafond de dépense 0 €, et vérifier le quota disponible.
+- Plan 2 : génération locale de maillages/GLB et archive portable depuis l'environnement de travail, sans dépenses GitHub.
+- Plan 3 : migration uniquement vers une plateforme gratuite vérifiée, avec copie ZIP des scripts, sources, modèles, rendus, SHA256 et manifeste.
+- Les artefacts GitHub expirent : télécharger/archiver le résultat après chaque succès. Ne pas committer les sorties massives sur le dépôt.
+- Aucun appel à une API de génération 3D payante. Pas de promesse d'autonomie continue sans outil de planification.
+- Validation : intégrité, technique, visuelle et Android sont quatre états distincts.
