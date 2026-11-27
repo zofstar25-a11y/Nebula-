@@ -41,7 +41,10 @@ jobs:
           if ! test -f "$SETTINGS_FILE"; then
             printf '[gd_resource type="EditorSettings" format=3]\n\n[resource]\n' > "$SETTINGS_FILE"
           fi
-          printf 'export/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" >> "$SETTINGS_FILE"
+          sed -i '/^export\/android\/java_sdk_path = /d; /^export\/android\/android_sdk_path = /d' "$SETTINGS_FILE"
+          printf 'export/android/java_sdk_path = "%s"\\nexport/android/android_sdk_path = "%s"\\n' "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" >> "$SETTINGS_FILE"
+          test "$(grep -c '^export/android/java_sdk_path = ' "$SETTINGS_FILE")" -eq 1
+          test "$(grep -c '^export/android/android_sdk_path = ' "$SETTINGS_FILE")" -eq 1
           echo "Android editor settings configured"
           echo "Settings file: $SETTINGS_FILE"
           grep -n 'export/android/' "$SETTINGS_FILE" || true
