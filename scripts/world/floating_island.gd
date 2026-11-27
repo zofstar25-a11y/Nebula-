@@ -46,6 +46,28 @@ func _build_full_island() -> void:
     _add_waterfall_spray()
     _add_waterfall_sources()
     print("NEBULA_ISLAND_BUILT children=", get_child_count())
+    if OS.has_feature("web"):
+        var mode = JavaScriptBridge.eval("new URLSearchParams(location.search).get('omega') || ''")
+        if mode == "flat":
+            var atmosphere := get_node("FantasyAtmosphere") as WorldEnvironment
+            atmosphere.environment.background_mode = Environment.BG_COLOR
+            atmosphere.environment.background_color = Color(0.08, 0.12, 0.20)
+        elif mode == "probe":
+            for child in get_children():
+                if child is MeshInstance3D and child.name != "WebGLVisibilityProbe":
+                    child.hide()
+        elif mode == "camera":
+            var cam := get_node("PreviewCamera") as Camera3D
+            cam.global_position = Vector3(0, 15, 55)
+            cam.look_at(Vector3(0, -2, 0), Vector3.UP)
+            cam.make_current()
+            var marker := get_node("WebGLVisibilityProbe") as MeshInstance3D
+            marker.global_position = cam.global_position - cam.global_transform.basis.z * 7.0
+        await get_tree().process_frame
+        await get_tree().process_frame
+        var active := get_viewport().get_camera_3d()
+        var probe := get_node("WebGLVisibilityProbe") as MeshInstance3D
+        print("OMEGA mode=", mode, " camera=", active, " projection=", active.unproject_position(probe.global_position), " behind=", active.is_position_behind(probe.global_position), " mask=", active.cull_mask, " layers=", probe.layers)
 
 func _make_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
