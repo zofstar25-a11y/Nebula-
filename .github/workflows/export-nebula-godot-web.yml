@@ -1,6 +1,12 @@
 name: NEBULA - Export genuine Godot island to Web
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scenes/floating_island_prototype.tscn'
+      - 'scripts/world/**'
+      - '.github/workflows/export-nebula-godot-web.yml'
 permissions:
   contents: write
 jobs:
