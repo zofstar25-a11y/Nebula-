@@ -143,7 +143,7 @@ func _add_cliff_details() -> void:
     # Irregular stone slabs break up the smooth cone silhouette.
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
-    var stone := _make_material(Color(0.38, 0.36, 0.44))
+    var stone := _make_material(Color(0.43, 0.40, 0.47))
     for i in range(36):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.12, 0.83)
@@ -179,10 +179,15 @@ func _add_cliff_details() -> void:
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.42, 0.89, 1.0, 0.91)
+    water.albedo_color = Color(0.37, 0.81, 0.98, 0.58)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
+    var foam := StandardMaterial3D.new()
+    foam.albedo_color = Color(0.73, 0.96, 1.0, 0.76)
+    foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    foam.cull_mode = BaseMaterial3D.CULL_DISABLED
     for i in range(3):
         var angle := 0.55 + float(i) * 0.90
         var edge := _rock_point(0.0, angle)
@@ -207,6 +212,26 @@ func _add_waterfalls() -> void:
         fall.name = "WaterfallRibbon_%02d" % i
         fall.mesh = tool.commit()
         add_child(fall)
+        # Thin whitewater filaments help the broad ribbon read as flowing water.
+        for strand in range(4):
+            var filament := SurfaceTool.new()
+            filament.begin(Mesh.PRIMITIVE_TRIANGLES)
+            filament.set_material(foam)
+            var side_center := -0.72 + float(strand) * 0.48
+            for step in range(22):
+                var t0 := float(step) / 22.0
+                var t1 := float(step + 1) / 22.0
+                var a := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center, i)
+                var b := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center + 0.065, i)
+                var c := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center, i)
+                var d := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center + 0.065, i)
+                for v in [a, c, b, b, c, d]:
+                    filament.add_vertex(v + outward * 0.035)
+            filament.generate_normals()
+            var streak := MeshInstance3D.new()
+            streak.name = "WaterfallFoam_%02d_%02d" % [i, strand]
+            streak.mesh = filament.commit()
+            add_child(streak)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)))
