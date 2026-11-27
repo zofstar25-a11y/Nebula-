@@ -10,7 +10,8 @@ func _ready() -> void:
     _add_landscape_details()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
-        camera.look_at(Vector3(0, -3, 0), Vector3.UP)
+        camera.position = Vector3(0, 9, 39)
+        camera.look_at(Vector3(0, -6, 0), Vector3.UP)
     _set_atmosphere()
 
 func _make_material(color: Color) -> StandardMaterial3D:
@@ -20,10 +21,10 @@ func _make_material(color: Color) -> StandardMaterial3D:
     return material
 
 func _build_island() -> void:
+    # V3: irregular cliffs, stepped shoulders, deep tapered rocky underside.
     var tool := SurfaceTool.new()
     tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var rock := _make_material(Color(0.37, 0.34, 0.43))
-    tool.set_material(rock)
+    tool.set_material(_make_material(Color(0.36, 0.33, 0.41)))
     for ring in range(rings):
         var t0 := float(ring) / float(rings)
         var t1 := float(ring + 1) / float(rings)
@@ -38,37 +39,51 @@ func _build_island() -> void:
                 tool.add_vertex(v)
     tool.generate_normals()
     var visual := MeshInstance3D.new()
-    visual.name = "RuggedRockUnderside"
+    visual.name = "MassiveJaggedCliffs"
     visual.mesh = tool.commit()
     add_child(visual)
-    var surface := CylinderMesh.new()
-    surface.top_radius = island_radius * 0.94
-    surface.bottom_radius = island_radius * 0.98
-    surface.height = 0.5
-    surface.radial_segments = segments
+
+    # Uneven grassy plateau, with a rim following the cliff silhouette.
+    var meadow_tool := SurfaceTool.new()
+    meadow_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+    meadow_tool.set_material(_make_material(Color(0.20, 0.38, 0.27)))
+    for step in range(segments):
+        var a0 := TAU * float(step) / float(segments)
+        var a1 := TAU * float(step + 1) / float(segments)
+        var edge0 := _rock_point(0.0, a0)
+        var edge1 := _rock_point(0.0, a1)
+        var middle := Vector3(0.0, 0.25, 0.0)
+        meadow_tool.add_vertex(middle)
+        meadow_tool.add_vertex(edge1)
+        meadow_tool.add_vertex(edge0)
+    meadow_tool.generate_normals()
     var meadow := MeshInstance3D.new()
-    meadow.name = "GrassPlateau"
-    meadow.mesh = surface
-    meadow.position.y = 0.12
-    meadow.material_override = _make_material(Color(0.20, 0.38, 0.27))
+    meadow.name = "IrregularGrassPlateau"
+    meadow.mesh = meadow_tool.commit()
     add_child(meadow)
+
+    # Broad, stable collision footprint for eventual player controls.
     var ground := StaticBody3D.new()
     ground.name = "WalkablePlateau"
     var collider := CollisionShape3D.new()
     var shape := CylinderShape3D.new()
-    shape.radius = island_radius * 0.93
+    shape.radius = island_radius * 0.80
     shape.height = 0.6
     collider.shape = shape
-    collider.position.y = 0.05
+    collider.position.y = -0.10
     ground.add_child(collider)
     add_child(ground)
 
 func _rock_point(t: float, angle: float) -> Vector3:
-    var taper := pow(1.0 - t, 1.35)
-    var radius := island_radius * (0.035 + 0.965 * taper)
-    var ridge := 1.0 + 0.09 * sin(angle * 9.0 + t * 13.0) + 0.07 * cos(angle * 17.0 - t * 8.0)
-    var y := -island_depth * t + 0.55 * sin(angle * 12.0 + t * 15.0) * sin(PI * t)
-    return Vector3(cos(angle) * radius * ridge, y, sin(angle) * radius * ridge)
+    # Sharp stepped escarpments, with a visible lower tip.
+    var shoulder := pow(1.0 - t, 1.05)
+    var radius := island_radius * (0.045 + 0.955 * shoulder)
+    var cliffs := 1.0 + 0.13 * sin(angle * 7.0 + t * 11.0) + 0.10 * cos(angle * 13.0 - t * 7.0)
+    var fractures := 0.045 * sin(angle * 31.0 + t * 37.0)
+    radius *= cliffs + fractures
+    var y := -island_depth * t
+    y += 0.75 * sin(angle * 11.0 + t * 21.0) * sin(PI * t)
+    return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
     var rng := RandomNumberGenerator.new()
