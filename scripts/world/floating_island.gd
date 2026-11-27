@@ -10,6 +10,7 @@ func _ready() -> void:
     _add_landscape_details()
     _add_cliff_details()
     _add_ground_details()
+    _add_mossy_rock_details()
     _add_waterfalls()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
@@ -208,15 +209,43 @@ func _add_ground_details() -> void:
             plant.material_override = grasses[i % grasses.size()]
         add_child(plant)
 
+func _add_mossy_rock_details() -> void:
+    # V11: irregular cliff accents with alternating rock and moss tones.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27021
+    var stones := [
+        _make_material(Color(0.32, 0.35, 0.39)),
+        _make_material(Color(0.46, 0.43, 0.45)),
+        _make_material(Color(0.27, 0.37, 0.33)),
+        _make_material(Color(0.38, 0.39, 0.34))
+    ]
+    for i in range(110):
+        var angle := rng.randf_range(0.0, TAU)
+        var depth := rng.randf_range(0.08, 0.76)
+        var anchor := _rock_point(depth, angle)
+        var chip := MeshInstance3D.new()
+        chip.name = "MossyCliffFacet_%03d" % i
+        var shape := SphereMesh.new()
+        shape.radial_segments = 5
+        shape.rings = 2
+        shape.radius = 1.0
+        shape.height = 1.8
+        chip.mesh = shape
+        chip.scale = Vector3(rng.randf_range(0.35, 0.95), rng.randf_range(0.6, 1.5), rng.randf_range(0.3, 0.75))
+        chip.position = anchor
+        chip.rotation.y = angle
+        chip.material_override = stones[i % stones.size()]
+        add_child(chip)
+
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.37, 0.81, 0.98, 0.58)
+    water.albedo_color = Color(0.30, 0.73, 0.91, 0.50)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
     var foam := StandardMaterial3D.new()
-    foam.albedo_color = Color(0.73, 0.96, 1.0, 0.76)
+    foam.albedo_color = Color(0.85, 0.98, 1.0, 0.66)
     foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     foam.cull_mode = BaseMaterial3D.CULL_DISABLED
