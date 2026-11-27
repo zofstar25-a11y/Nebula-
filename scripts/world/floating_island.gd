@@ -88,9 +88,9 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := pow(max(0.0, 1.0 - t), 0.70)
-    var lower := pow(max(0.0, 1.0 - t), 1.25)
-    var shoulder := lerpf(upper, lower, smoothstep(0.35, 0.92, t))
+    var upper := 1.0 - 0.12 * smoothstep(0.0, 0.42, t)
+    var lower := pow(max(0.0, 1.0 - t), 1.15)
+    var shoulder := lerpf(upper, lower, smoothstep(0.33, 0.95, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.10 * sin(angle * 11.0 + t * 3.0) + 0.06 * cos(angle * 19.0 - t * 4.0) + 0.045 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
@@ -252,7 +252,7 @@ func _add_waterfalls() -> void:
     foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     foam.cull_mode = BaseMaterial3D.CULL_DISABLED
     for i in range(3):
-        var angle := 0.55 + float(i) * 0.90
+        var angle := 0.65 + float(i) * 0.72
         var edge := _rock_point(0.0, angle)
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var outward := Vector3(cos(angle), 0.0, sin(angle))
@@ -365,12 +365,12 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V19: waterfalls follow the fractured cliff face instead of hovering
     # as vertical ribbons in front of the island.
-    var angle := 0.55 + float(index) * 0.90
+    var angle := 0.65 + float(index) * 0.72
     var rock_t := clampf(length * t / island_depth, 0.0, 0.98)
     var rock := _rock_point(rock_t, angle)
-    var width := 1.30 * (1.0 - 0.20 * t) + 0.10 * sin(t * 17.0 + float(index))
+    var width := 1.00 * (1.0 - 0.15 * t) + 0.10 * sin(t * 17.0 + float(index))
     var ripple := 0.13 * sin(t * 23.0 + float(index)) + 0.06 * cos(t * 51.0 + side * 3.0)
-    var lip := 0.40 + 0.17 * sin(t * 16.0 + float(index))
+    var lip := 0.95 + 0.12 * sin(t * 16.0 + float(index))
     return Vector3(rock.x, edge.y - length * t, rock.z) + outward * lip + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
