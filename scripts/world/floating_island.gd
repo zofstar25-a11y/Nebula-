@@ -163,7 +163,7 @@ func _add_crystal_citadel() -> void:
     for i in range(13):
         var angle := TAU * float(i) / 13.0
         var distance := 2.0 + float(i % 3) * 1.3
-        var height := 7.0 + float((i * 7) % 7) * 2.0
+        var height := 9.0 + float((i * 7) % 7) * 2.2
         var tower := MeshInstance3D.new()
         var mesh := CylinderMesh.new()
         mesh.top_radius = 0.24
