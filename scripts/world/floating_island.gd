@@ -46,7 +46,9 @@ func _build_island() -> void:
     # Uneven grassy plateau, with a rim following the cliff silhouette.
     var meadow_tool := SurfaceTool.new()
     meadow_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    meadow_tool.set_material(_make_material(Color(0.20, 0.38, 0.27)))
+    var grass_material := _make_material(Color(0.20, 0.38, 0.27))
+    grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
+    meadow_tool.set_material(grass_material)
     for step in range(segments):
         var a0 := TAU * float(step) / float(segments)
         var a1 := TAU * float(step + 1) / float(segments)
@@ -56,6 +58,10 @@ func _build_island() -> void:
         meadow_tool.add_vertex(middle)
         meadow_tool.add_vertex(edge1)
         meadow_tool.add_vertex(edge0)
+        # Reverse-facing triangle too: reliable from above and below.
+        meadow_tool.add_vertex(middle)
+        meadow_tool.add_vertex(edge0)
+        meadow_tool.add_vertex(edge1)
     meadow_tool.generate_normals()
     var meadow := MeshInstance3D.new()
     meadow.name = "IrregularGrassPlateau"
@@ -91,7 +97,7 @@ func _add_landscape_details() -> void:
     for i in range(28):
         var angle := rng.randf_range(0.0, TAU)
         var distance := rng.randf_range(2.5, island_radius * 0.78)
-        var pos := Vector3(cos(angle) * distance, 0.4, sin(angle) * distance)
+        var pos := Vector3(cos(angle) * distance, 0.10, sin(angle) * distance)
         var height := rng.randf_range(2.4, 4.8)
         var trunk := MeshInstance3D.new()
         trunk.name = "TreeTrunk_%02d" % i
