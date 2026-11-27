@@ -16,6 +16,9 @@ def diagnostic():
     shutil.copy2(root/rel,dest)
    (isolated/"project.godot").write_text('[application]\nconfig/name="NEBULA isolated"\nrun/main_scene="res://scenes/floating_island_prototype.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\n')
    root=isolated
+   scene_script=root/"scripts/world/floating_island.gd"
+   original=scene_script.read_text()
+   scene_script.write_text(original.replace('    _build_island()\n', '    await RenderingServer.frame_post_draw\n    print("OMEGA first frame rendered")\n    _build_island()\n',1).replace('    print("NEBULA_ISLAND_BUILT children=", get_child_count())', '    print("NEBULA_ISLAND_BUILT children=", get_child_count())\n    await RenderingServer.frame_post_draw\n    print("OMEGA full island frame rendered")\n    get_viewport().get_texture().get_image().save_png("/tmp/nebula-omega-frame.png")\n    get_tree().quit()',1))
    xvfb=shutil.which("Xvfb")
    print("OMEGA graphics tools:",{x:shutil.which(x) for x in ("Xvfb","xvfb-run","xauth","glxinfo","apt-get")},flush=True)
    if not xvfb:
@@ -31,9 +34,9 @@ def diagnostic():
    try:
     time.sleep(2)
     if display.poll() is not None:raise RuntimeError("Xvfb startup failed")
-    for args in (["--version"],["--path",str(root),"--rendering-method","gl_compatibility","--resolution","640x360","res://scenes/floating_island_prototype.tscn","--quit-after","30"]):
+    for args in (["--version"],["--path",str(root),"--rendering-method","gl_compatibility","--resolution","640x360","res://scenes/floating_island_prototype.tscn","--audio-driver","Dummy"]):
      print("OMEGA running",args,flush=True)
-     p=subprocess.run([str(exe),*args],timeout=60,capture_output=True,text=True,env={**os.environ,"DISPLAY":":93","LIBGL_ALWAYS_SOFTWARE":"1"})
+     p=subprocess.run([str(exe),*args],timeout=180,capture_output=True,text=True,env={**os.environ,"DISPLAY":":93","LIBGL_ALWAYS_SOFTWARE":"1"})
      print(p.stdout,p.stderr,"OMEGA exit",p.returncode,flush=True)
      if p.returncode or "SCRIPT ERROR" in p.stderr:raise RuntimeError("Godot validation failed")
    finally:
