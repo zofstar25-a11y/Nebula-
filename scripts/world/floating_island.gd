@@ -148,7 +148,7 @@ func _add_cliff_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27012
     var stone := _make_material(Color(0.43, 0.40, 0.47))
-    for i in range(62):
+    for i in range(44):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.08, 0.90)
         var anchor := _rock_point(depth, angle)
@@ -160,8 +160,8 @@ func _add_cliff_details() -> void:
         prism.radius = 1.0
         prism.height = 2.0
         slab.mesh = prism
-        slab.scale = Vector3(rng.randf_range(0.8, 1.8), rng.randf_range(1.4, 3.0), rng.randf_range(0.5, 1.2))
-        slab.position = anchor
+        slab.scale = Vector3(rng.randf_range(0.65, 1.3), rng.randf_range(0.9, 2.1), rng.randf_range(0.35, 0.85))
+        slab.position = anchor - Vector3(cos(angle), 0.0, sin(angle)) * 0.38
         slab.rotation = Vector3(rng.randf_range(-0.5, 0.5), -angle, rng.randf_range(-0.4, 0.4))
         slab.material_override = stone
         add_child(slab)
@@ -221,7 +221,7 @@ func _add_mossy_rock_details() -> void:
         _make_material(Color(0.27, 0.37, 0.33)),
         _make_material(Color(0.38, 0.39, 0.34))
     ]
-    for i in range(110):
+    for i in range(85):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.08, 0.76)
         var anchor := _rock_point(depth, angle)
@@ -233,8 +233,8 @@ func _add_mossy_rock_details() -> void:
         shape.radius = 1.0
         shape.height = 1.8
         chip.mesh = shape
-        chip.scale = Vector3(rng.randf_range(0.35, 0.95), rng.randf_range(0.6, 1.5), rng.randf_range(0.3, 0.75))
-        chip.position = anchor
+        chip.scale = Vector3(rng.randf_range(0.3, 0.7), rng.randf_range(0.45, 1.0), rng.randf_range(0.25, 0.55))
+        chip.position = anchor - Vector3(cos(angle), 0.0, sin(angle)) * 0.26
         chip.rotation.y = angle
         chip.material_override = stones[i % stones.size()]
         add_child(chip)
@@ -364,7 +364,7 @@ func _add_waterfall_sources() -> void:
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     var width := (1.0 + 0.12 * t + 0.09 * sin(t * 9.0 + float(index))) * (1.35 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
-    var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1) + 0.09 * sin(t * 43.0 + side * 3.0)
+    var ripple := 0.28 * sin(t * 19.0 + float(index) * 2.1) + 0.13 * sin(t * 43.0 + side * 3.0) + 0.07 * cos(t * 71.0 + side * 5.0)
     return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t + 0.16 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
