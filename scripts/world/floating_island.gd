@@ -15,6 +15,7 @@ func _ready() -> void:
     _add_cliff_details()
     _add_ground_details()
     _add_mossy_rock_details()
+    _add_cliff_strata()
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
@@ -92,13 +93,13 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := 1.0 - 0.12 * smoothstep(0.0, 0.42, t)
-    var lower := pow(max(0.0, 1.0 - t), 1.02)
+    var upper := 1.0 - 0.07 * smoothstep(0.0, 0.42, t)
+    var lower := pow(max(0.0, 1.0 - t), 1.22)
     var shoulder := lerpf(upper, lower, smoothstep(0.33, 0.95, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.17 * sin(angle * 11.0 + t * 3.0) + 0.10 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
-    var y := -island_depth * t + 0.75 * sin(angle * 6.0 + t * 8.0) * sin(PI * t)
+    var y := -island_depth * t + 0.95 * sin(angle * 6.0 + t * 8.0) * sin(PI * t) + 0.32 * sin(angle * 15.0 + t * 17.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
 
 func _add_landscape_details() -> void:
@@ -380,15 +381,38 @@ func _add_mossy_rock_details() -> void:
         chip.material_override = stones[i % stones.size()]
         add_child(chip)
 
+func _add_cliff_strata() -> void:
+    # NEBULA: broken stratified cliff ledges and vertical rock seams.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27127
+    var layers := [
+        _make_material(Color(0.23, 0.23, 0.39)),
+        _make_material(Color(0.36, 0.31, 0.51)),
+        _make_material(Color(0.44, 0.38, 0.57))
+    ]
+    for i in range(115):
+        var angle := rng.randf_range(0.0, TAU)
+        var depth := rng.randf_range(0.05, 0.84)
+        var anchor := _rock_point(depth, angle)
+        var ledge := MeshInstance3D.new()
+        var shape := BoxMesh.new()
+        shape.size = Vector3(rng.randf_range(0.65, 1.9), rng.randf_range(0.24, 0.72), rng.randf_range(0.3, 0.8))
+        ledge.mesh = shape
+        ledge.position = anchor + Vector3(cos(angle) * 0.16, 0.0, sin(angle) * 0.16)
+        ledge.rotation.y = -angle
+        ledge.rotation.z = rng.randf_range(-0.24, 0.24)
+        ledge.material_override = layers[i % layers.size()]
+        add_child(ledge)
+
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.30, 0.73, 0.91, 0.50)
+    water.albedo_color = Color(0.27, 0.76, 1.0, 0.65)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
     var foam := StandardMaterial3D.new()
-    foam.albedo_color = Color(0.85, 0.98, 1.0, 0.66)
+    foam.albedo_color = Color(0.91, 0.99, 1.0, 0.82)
     foam.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     foam.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -400,7 +424,7 @@ func _add_waterfalls() -> void:
         var tool := SurfaceTool.new()
         tool.begin(Mesh.PRIMITIVE_TRIANGLES)
         tool.set_material(water)
-        var steps := 22
+        var steps := 48
         var fall_length := 12.5 + float(i) * 0.6
         for step in range(steps):
             var t0 := float(step) / float(steps)
@@ -417,16 +441,16 @@ func _add_waterfalls() -> void:
         fall.mesh = tool.commit()
         add_child(fall)
         # Thin whitewater filaments help the broad ribbon read as flowing water.
-        for strand in range(4):
+        for strand in range(8):
             var filament := SurfaceTool.new()
             filament.begin(Mesh.PRIMITIVE_TRIANGLES)
             filament.set_material(foam)
-            var side_center := -0.72 + float(strand) * 0.48
-            for step in range(22):
-                var t0 := float(step) / 22.0
-                var t1 := float(step + 1) / 22.0
+            var side_center := -0.86 + float(strand) * 0.24
+            for step in range(48):
+                var t0 := float(step) / 48.0
+                var t1 := float(step + 1) / 48.0
                 var a := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center, i)
-                var b := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center + 0.065, i)
+                var b := _waterfall_point(edge, outward, tangent, t0, fall_length, side_center + 0.042, i)
                 var c := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center, i)
                 var d := _waterfall_point(edge, outward, tangent, t1, fall_length, side_center + 0.065, i)
                 for v in [a, c, b, b, c, d]:
@@ -450,7 +474,7 @@ func _add_waterfall_spray() -> void:
         var edge := _rock_point(0.0, angle)
         var outward := Vector3(cos(angle), 0.0, sin(angle))
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
-        var fall_length := 10.5 + float(i)
+        var fall_length := 12.5 + float(i) * 0.6
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
         for j in range(58):
             var droplet := MeshInstance3D.new()
@@ -506,9 +530,9 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (1.28 - 0.13 * t) + 0.065 * sin(t * 14.0 + float(index))
-    var ripple := 0.075 * sin(t * 23.0 + float(index) * 1.7) + 0.035 * cos(t * 49.0 + side * 3.0)
-    var offset := 1.15 + 0.32 * t + 0.06 * sin(t * 11.0 + float(index))
+    var width := (1.45 - 0.24 * t) + 0.10 * sin(t * 18.0 + float(index))
+    var ripple := 0.10 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.045 * cos(t * 61.0 + side * 7.0)
+    var offset := 1.15 + 0.55 * t + 0.11 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
