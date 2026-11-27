@@ -543,7 +543,7 @@ func _add_waterfalls() -> void:
         fall.mesh = tool.commit()
         add_child(fall)
         # Thin whitewater filaments help the broad ribbon read as flowing water.
-        for strand in range(8):
+        for strand in range(11):
             var filament := SurfaceTool.new()
             filament.begin(Mesh.PRIMITIVE_TRIANGLES)
             filament.set_material(foam)
