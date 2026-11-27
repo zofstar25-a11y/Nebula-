@@ -210,7 +210,7 @@ func _add_palace_architecture() -> void:
             var cylinder := CylinderMesh.new()
             cylinder.top_radius = 0.22
             cylinder.bottom_radius = 0.31
-            cylinder.height = 2.4
+            cylinder.height = 2.65
             pillar.mesh = cylinder
             pillar.position = Vector3(cos(a) * radius, 1.95 + float(level) * 2.7, sin(a) * radius)
             pillar.material_override = ivory
