@@ -12,6 +12,7 @@ func _ready() -> void:
     _add_ground_details()
     _add_mossy_rock_details()
     _add_waterfalls()
+    _add_waterfall_spray()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 9, 39)
@@ -86,8 +87,8 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # Sharp stepped escarpments, with a visible lower tip.
-    var shoulder := pow(1.0 - t, 1.05)
-    var radius := island_radius * (0.045 + 0.955 * shoulder)
+    var shoulder := pow(1.0 - t, 1.20)
+    var radius := island_radius * (0.06 + 0.94 * shoulder) * (1.0 + 0.06 * sin(angle * 5.0 + t * 8.0))
     var cliffs := 1.0 + 0.13 * sin(angle * 7.0 + t * 11.0) + 0.10 * cos(angle * 13.0 - t * 7.0)
     var fractures := 0.075 * sin(angle * 31.0 + t * 37.0) + 0.035 * cos(angle * 47.0 - t * 29.0)
     radius *= cliffs + fractures
@@ -294,8 +295,36 @@ func _add_waterfalls() -> void:
             streak.mesh = filament.commit()
             add_child(streak)
 
+func _add_waterfall_spray() -> void:
+    # V12: suspended droplets and mist near the lower ends of the falls.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27022
+    var mist := StandardMaterial3D.new()
+    mist.albedo_color = Color(0.77, 0.95, 1.0, 0.50)
+    mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+    mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+    for i in range(3):
+        var angle := 0.55 + float(i) * 0.90
+        var edge := _rock_point(0.0, angle)
+        var outward := Vector3(cos(angle), 0.0, sin(angle))
+        var tangent := Vector3(-sin(angle), 0.0, cos(angle))
+        var fall_length := 12.0 + float(i)
+        var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
+        for j in range(26):
+            var droplet := MeshInstance3D.new()
+            droplet.name = "FallSpray_%02d_%02d" % [i, j]
+            var mesh := SphereMesh.new()
+            mesh.radial_segments = 6
+            mesh.rings = 3
+            mesh.radius = rng.randf_range(0.08, 0.28)
+            mesh.height = mesh.radius * rng.randf_range(1.2, 2.3)
+            droplet.mesh = mesh
+            droplet.position = base + tangent * rng.randf_range(-2.0, 2.0) + outward * rng.randf_range(-0.5, 1.6) + Vector3.UP * rng.randf_range(-1.2, 1.8)
+            droplet.material_override = mist
+            add_child(droplet)
+
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
-    var width := (1.0 - 0.24 * t) * (1.55 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
+    var width := (1.0 + 0.12 * t + 0.09 * sin(t * 9.0 + float(index))) * (1.35 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
     var ripple := 0.20 * sin(t * 19.0 + float(index) * 2.1) + 0.09 * sin(t * 43.0 + side * 3.0)
     return edge + Vector3.DOWN * length * t + outward * (1.0 + 2.0 * t * t + 0.16 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
 
