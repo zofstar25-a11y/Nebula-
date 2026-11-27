@@ -88,11 +88,11 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := pow(max(0.0, 1.0 - t), 0.62)
-    var lower := pow(max(0.0, 1.0 - t), 1.55)
+    var upper := pow(max(0.0, 1.0 - t), 0.70)
+    var lower := pow(max(0.0, 1.0 - t), 1.25)
     var shoulder := lerpf(upper, lower, smoothstep(0.35, 0.92, t))
     var lobes := 1.0 + 0.15 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
-    var ridges := 0.065 * sin(angle * 11.0 + t * 6.0) + 0.035 * cos(angle * 19.0 - t * 10.0)
+    var ridges := 0.10 * sin(angle * 11.0 + t * 3.0) + 0.06 * cos(angle * 19.0 - t * 4.0) + 0.045 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
     var y := -island_depth * t + 0.75 * sin(angle * 6.0 + t * 8.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
@@ -363,9 +363,15 @@ func _add_waterfall_sources() -> void:
             add_child(tuft)
 
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
-    var width := (1.0 + 0.12 * t + 0.09 * sin(t * 9.0 + float(index))) * (1.35 + 0.13 * sin(t * 21.0 + float(index)) + 0.08 * cos(t * 37.0 + float(index) * 1.7))
-    var ripple := 0.28 * sin(t * 19.0 + float(index) * 2.1) + 0.13 * sin(t * 43.0 + side * 3.0) + 0.07 * cos(t * 71.0 + side * 5.0)
-    return edge + Vector3.DOWN * length * t + outward * (0.18 + 0.65 * t * t + 0.12 * sin(t * 12.0 + float(index))) + tangent * (side * width + ripple)
+    # V19: waterfalls follow the fractured cliff face instead of hovering
+    # as vertical ribbons in front of the island.
+    var angle := 0.55 + float(index) * 0.90
+    var rock_t := clampf(length * t / island_depth, 0.0, 0.98)
+    var rock := _rock_point(rock_t, angle)
+    var width := 1.30 * (1.0 - 0.20 * t) + 0.10 * sin(t * 17.0 + float(index))
+    var ripple := 0.13 * sin(t * 23.0 + float(index)) + 0.06 * cos(t * 51.0 + side * 3.0)
+    var lip := 0.40 + 0.17 * sin(t * 16.0 + float(index))
+    return Vector3(rock.x, edge.y - length * t, rock.z) + outward * lip + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
