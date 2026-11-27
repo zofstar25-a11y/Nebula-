@@ -9,6 +9,8 @@ func _ready() -> void:
     _build_island()
     _add_landscape_details()
     _add_crystal_citadel()
+    _add_palace_architecture()
+    _add_crystal_outcrops()
     _add_cloudscape()
     _add_cliff_details()
     _add_ground_details()
@@ -176,6 +178,91 @@ func _add_crystal_citadel() -> void:
         crystal.position = tower.position + Vector3.UP * (height * 0.5 + 0.8)
         crystal.material_override = glow
         add_child(crystal)
+
+func _add_palace_architecture() -> void:
+    # NEBULA reference: layered ivory arcades, entrance, side towers and elevated terraces.
+    var ivory := _make_material(Color(0.77, 0.69, 0.85))
+    var violet := _make_material(Color(0.43, 0.30, 0.65))
+    var glow := StandardMaterial3D.new()
+    glow.albedo_color = Color(0.18, 0.78, 1.0)
+    glow.emission_enabled = true
+    glow.emission = Color(0.12, 0.64, 1.0)
+    glow.emission_energy_multiplier = 2.0
+    for level in range(3):
+        var base := MeshInstance3D.new()
+        var floor_mesh := CylinderMesh.new()
+        floor_mesh.top_radius = 5.7 - float(level) * 1.4
+        floor_mesh.bottom_radius = 6.0 - float(level) * 1.4
+        floor_mesh.height = 0.55
+        base.mesh = floor_mesh
+        base.position = Vector3(0.0, 0.55 + float(level) * 2.7, 0.0)
+        base.material_override = ivory
+        add_child(base)
+        var pillars := 12 - level * 2
+        var radius := 4.8 - float(level) * 1.35
+        for j in range(pillars):
+            var a := TAU * float(j) / float(pillars)
+            var pillar := MeshInstance3D.new()
+            var cylinder := CylinderMesh.new()
+            cylinder.top_radius = 0.22
+            cylinder.bottom_radius = 0.31
+            cylinder.height = 2.4
+            pillar.mesh = cylinder
+            pillar.position = Vector3(cos(a) * radius, 1.95 + float(level) * 2.7, sin(a) * radius)
+            pillar.material_override = ivory
+            add_child(pillar)
+            var window := MeshInstance3D.new()
+            var gem := SphereMesh.new()
+            gem.radius = 0.17
+            gem.height = 0.45
+            window.mesh = gem
+            window.position = pillar.position + Vector3(0, 0.75, 0)
+            window.material_override = glow
+            add_child(window)
+    for i in range(7):
+        var a := TAU * float(i) / 7.0
+        var distance := 6.5 + float(i % 2) * 1.2
+        var tower := MeshInstance3D.new()
+        var body := CylinderMesh.new()
+        body.top_radius = 0.53
+        body.bottom_radius = 0.78
+        body.height = 4.3 + float(i % 3)
+        tower.mesh = body
+        tower.position = Vector3(cos(a) * distance, body.height * 0.5, sin(a) * distance)
+        tower.material_override = ivory
+        add_child(tower)
+        var roof := MeshInstance3D.new()
+        var spire := CylinderMesh.new()
+        spire.top_radius = 0.0
+        spire.bottom_radius = 0.84
+        spire.height = 2.6
+        roof.mesh = spire
+        roof.position = tower.position + Vector3.UP * (body.height * 0.5 + 1.3)
+        roof.material_override = violet
+        add_child(roof)
+
+func _add_crystal_outcrops() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27104
+    var crystal := StandardMaterial3D.new()
+    crystal.albedo_color = Color(0.15, 0.72, 1.0)
+    crystal.emission_enabled = true
+    crystal.emission = Color(0.03, 0.55, 1.0)
+    crystal.emission_energy_multiplier = 2.4
+    for i in range(45):
+        var a := rng.randf_range(0.0, TAU)
+        var depth := rng.randf_range(0.2, 0.9)
+        var point := _rock_point(depth, a)
+        var shard := MeshInstance3D.new()
+        var shape := CylinderMesh.new()
+        shape.top_radius = 0.0
+        shape.bottom_radius = rng.randf_range(0.15, 0.46)
+        shape.height = rng.randf_range(0.65, 2.3)
+        shard.mesh = shape
+        shard.position = point + Vector3(cos(a) * 0.25, 0.0, sin(a) * 0.25)
+        shard.rotation.z = rng.randf_range(-0.5, 0.5)
+        shard.material_override = crystal
+        add_child(shard)
 
 func _add_cloudscape() -> void:
     # V24: distant cloud layers and secondary floating fragments.
