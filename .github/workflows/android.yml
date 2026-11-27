@@ -78,7 +78,13 @@ jobs:
       - name: Export Android debug APK
         run: |
           mkdir -p build
-          godot --headless --path . --export-debug Android build/NEBULA-debug.apk
+          echo "=== OMEGA: export preset diagnostic ==="
+          grep -E '^(name|platform|package/|architectures/|gradle_build/)' export_presets.cfg || true
+          echo "=== OMEGA: SDK and signing file checks ==="
+          test -f /tmp/nebula-debug.keystore && echo "Debug keystore present"
+          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/" | grep -E 'android|apk' || true
+          echo "=== OMEGA: verbose Godot export ==="
+          godot --headless --verbose --path . --export-debug Android build/NEBULA-debug.apk
           test -s build/NEBULA-debug.apk
       - uses: actions/upload-artifact@v4
         with:
