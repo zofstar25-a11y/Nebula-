@@ -34,7 +34,8 @@ jobs:
           cp scenes/web_render_test.tscn /tmp/nebula-test/scenes/
           cp scripts/world/web_render_test.gd /tmp/nebula-test/scripts/world/
           cp export_presets.cfg /tmp/nebula-test/
-          printf 'config_version=5\n[application]\nconfig/name="NEBULA diagnostic"\nrun/main_scene="res://scenes/web_render_test.tscn"\n[rendering]\nrenderer/rendering_method="gl_compatibility"\nrenderer/rendering_method.mobile="gl_compatibility"\n' > /tmp/nebula-test/project.godot
+          cp project.godot /tmp/nebula-test/project.godot
+          sed -i 's@run/main_scene="res://scenes/home.tscn"@run/main_scene="res://scenes/web_render_test.tscn"@' /tmp/nebula-test/project.godot
           godot --headless --path /tmp/nebula-test --editor --quit
           godot --headless --path /tmp/nebula-test --export-release "Web" "$GITHUB_WORKSPACE/web/test.html"
           for ext in html js wasm pck; do test -s "web/test.$ext"; done
