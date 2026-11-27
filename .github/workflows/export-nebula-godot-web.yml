@@ -7,6 +7,9 @@ on:
       - 'scenes/floating_island_prototype.tscn'
       - 'scripts/world/**'
       - '.github/workflows/export-nebula-godot-web.yml'
+concurrency:
+  group: nebula-omega-export
+  cancel-in-progress: false
 permissions:
   contents: write
 jobs:
@@ -15,6 +18,11 @@ jobs:
     timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
+      - name: OMEGA integrity baseline
+        run: |
+          mkdir -p omega-evidence
+          git rev-parse HEAD > omega-evidence/source-commit.txt
+          git ls-files -z scenes scripts/world | xargs -0 sha256sum > omega-evidence/source.sha256
       - name: Install Godot 4.3 and Web export templates
         run: |
           set -euo pipefail
@@ -39,13 +47,6 @@ jobs:
           godot --headless --path /tmp/nebula-test --editor --quit
           godot --headless --path /tmp/nebula-test --export-release "Web" "$GITHUB_WORKSPACE/web/test.html"
           for ext in html js wasm pck; do test -s "web/test.$ext"; done
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f web/test.html web/test.js web/test.wasm web/test.pck
-          if ! git diff --cached --quiet; then
-            git commit -m "NEBULA: publish independently verified minimal Godot GPU test"
-            git push
-          fi
       - name: Validate and import original Godot scene
         run: |
           set -euo pipefail
@@ -66,9 +67,20 @@ jobs:
           set -euo pipefail
           pip install playwright pillow
           python -m playwright install --with-deps chromium
-          python -m http.server 8765 --directory web >/tmp/nebula-http.log 2>&1 &
+          python - <<'SERVER' >omega-evidence/http.log 2>&1 &
+          from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+          from functools import partial
+          class Handler(SimpleHTTPRequestHandler):
+              def end_headers(self):
+                  self.send_header("Cross-Origin-Opener-Policy", "same-origin")
+                  self.send_header("Cross-Origin-Embedder-Policy", "require-corp")
+                  self.send_header("Cache-Control", "no-store")
+                  super().end_headers()
+          ThreadingHTTPServer(("127.0.0.1",8765),partial(Handler,directory="web")).serve_forever()
+          SERVER
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/test.html >/dev/null && break; sleep 1; done
           mkdir -p omega-evidence
-          python - <<'PY'
+          cat > /tmp/omega-browser.py <<'PY'
           from playwright.sync_api import sync_playwright
           from PIL import Image
           from collections import Counter
@@ -98,6 +110,25 @@ jobs:
           assert results["nebula"]["red_pixels"] > 100, "Island visibility probe not rendered"
           assert results["nebula"]["distinct_colors"] > 100, "Island frame lacks visual diversity"
           PY
+          for attempt in 1 2 3; do
+            if python /tmp/omega-browser.py 2>&1 | tee "omega-evidence/browser-attempt-$attempt.log"; then
+              touch omega-evidence/browser-passed
+              break
+            fi
+            mkdir -p "omega-evidence/attempt-$attempt"
+            cp omega-evidence/*.png omega-evidence/report.json "omega-evidence/attempt-$attempt/" 2>/dev/null || true
+            sleep 5
+          done
+          test -f omega-evidence/browser-passed
+      - name: OMEGA integrity and release gate
+        run: |
+          set -euo pipefail
+          sha256sum -c omega-evidence/source.sha256
+          test -f omega-evidence/browser-passed
+          for name in test nebula; do
+            for ext in html js wasm pck; do test -s "web/$name.$ext"; done
+          done
+          sha256sum web/{test,nebula}.{html,js,wasm,pck} > omega-evidence/export.sha256
       - name: Preserve OMEGA browser evidence
         if: always()
         uses: actions/upload-artifact@v4
@@ -109,7 +140,7 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f web/nebula.html web/nebula.js web/nebula.wasm web/nebula.pck
+          git add -f web/{test,nebula}.{html,js,wasm,pck}
           git diff --cached --quiet && exit 0
           git commit -m "NEBULA: publish verified Godot Web export of original island"
           git push
