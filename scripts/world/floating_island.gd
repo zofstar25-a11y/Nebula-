@@ -8,6 +8,7 @@ extends Node3D
 func _ready() -> void:
     _build_island()
     _add_landscape_details()
+    _add_cliff_details()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 9, 39)
@@ -134,6 +135,39 @@ func _add_landscape_details() -> void:
         rock.position = Vector3(cos(angle) * rng.randf_range(18.0, 24.0), rng.randf_range(-9.0, 3.0), sin(angle) * rng.randf_range(18.0, 24.0))
         rock.material_override = _make_material(Color(0.33, 0.30, 0.39))
         add_child(rock)
+
+func _add_cliff_details() -> void:
+    # Irregular stone slabs break up the smooth cone silhouette.
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 27012
+    var stone := _make_material(Color(0.34, 0.31, 0.40))
+    for i in range(36):
+        var angle := rng.randf_range(0.0, TAU)
+        var depth := rng.randf_range(0.12, 0.83)
+        var anchor := _rock_point(depth, angle)
+        var slab := MeshInstance3D.new()
+        slab.name = "CliffSlab_%02d" % i
+        var prism := PrismMesh.new()
+        prism.size = Vector3(rng.randf_range(1.0, 3.0), rng.randf_range(2.0, 5.0), rng.randf_range(0.8, 2.4))
+        slab.mesh = prism
+        slab.position = anchor
+        slab.rotation = Vector3(rng.randf_range(-0.5, 0.5), -angle, rng.randf_range(-0.4, 0.4))
+        slab.material_override = stone
+        add_child(slab)
+    # Low poly shrubs and varied ground cover for visual depth.
+    var foliage := _make_material(Color(0.14, 0.40, 0.30))
+    for i in range(65):
+        var angle := rng.randf_range(0.0, TAU)
+        var distance := rng.randf_range(1.5, island_radius * 0.72)
+        var shrub := MeshInstance3D.new()
+        shrub.name = "Shrub_%02d" % i
+        var bush := SphereMesh.new()
+        bush.radius = rng.randf_range(0.18, 0.42)
+        bush.height = bush.radius * 1.5
+        shrub.mesh = bush
+        shrub.position = Vector3(cos(angle) * distance, 0.36, sin(angle) * distance)
+        shrub.material_override = foliage
+        add_child(shrub)
 
 func _set_atmosphere() -> void:
     var environment := WorldEnvironment.new()
