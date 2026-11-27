@@ -632,7 +632,7 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (1.85 - 0.58 * t) + 0.10 * sin(t * 18.0 + float(index))
+    var width := (1.85 - 0.58 * t) + 0.19 * sin(t * 18.0 + float(index))
     var ripple := 0.23 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
     var offset := 1.15 + 0.7 * t + 0.15 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
