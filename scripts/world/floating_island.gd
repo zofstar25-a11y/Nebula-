@@ -88,8 +88,8 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # Sharp stepped escarpments, with a visible lower tip.
-    var shoulder := pow(1.0 - t, 1.20)
-    var radius := island_radius * (0.06 + 0.94 * shoulder) * (1.0 + 0.06 * sin(angle * 5.0 + t * 8.0))
+    var shoulder := pow(1.0 - t, 0.86)
+    var radius := island_radius * (0.08 + 0.92 * shoulder) * (1.0 + 0.045 * sin(angle * 5.0 + t * 8.0))
     var cliffs := 1.0 + 0.13 * sin(angle * 7.0 + t * 11.0) + 0.10 * cos(angle * 13.0 - t * 7.0)
     var fractures := 0.075 * sin(angle * 31.0 + t * 37.0) + 0.035 * cos(angle * 47.0 - t * 29.0)
     radius *= cliffs + fractures
@@ -340,11 +340,13 @@ func _add_waterfall_sources() -> void:
         var pool := MeshInstance3D.new()
         pool.name = "WaterfallSourcePool_%02d" % i
         var disc := CylinderMesh.new()
-        disc.top_radius = 2.2
-        disc.bottom_radius = 2.2
+        disc.top_radius = 1.85
+        disc.bottom_radius = 1.85
         disc.height = 0.08
         pool.mesh = disc
         pool.position = source
+        pool.scale = Vector3(1.35, 1.0, 0.82)
+        pool.rotation.y = angle + 0.4
         pool.material_override = pool_material
         add_child(pool)
         for j in range(9):
@@ -356,7 +358,7 @@ func _add_waterfall_sources() -> void:
             reed.bottom_radius = 0.16
             reed.height = 0.65 + 0.12 * sin(float(j) * 2.0)
             tuft.mesh = reed
-            tuft.position = source + Vector3(cos(a) * 2.35, 0.3, sin(a) * 2.35)
+            tuft.position = source + Vector3(cos(a) * (2.0 + 0.35 * sin(float(j) * 2.1)), 0.3, sin(a) * (1.6 + 0.22 * cos(float(j) * 1.7)))
             tuft.material_override = rim_material
             add_child(tuft)
 
