@@ -3,7 +3,7 @@ extends Node3D
 @export var island_radius: float = 15.0
 @export var island_depth: float = 17.0
 @export var segments: int = 64
-@export var rings: int = 14195
+@export var rings: int = 14196195
 
 func _ready() -> void:
     _build_island()
@@ -99,8 +99,8 @@ func _rock_point(t: float, angle: float) -> Vector3:
     var upper := 1.0 - 0.018 * smoothstep(0.0, 0.42, t)
     var lower := pow(max(0.0, 1.0 - t), 1.78)
     var shoulder := lerpf(upper, lower, smoothstep(0.44, 0.97, t))
-    var lobes := 1.0 + 0.1923791 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
-    var ridges := 0.2223881 * sin(angle * 11.0 + t * 3.0) + 0.13 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
+    var lobes := 1.0 + 0.1943794 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
+    var ridges := 0.2243884 * sin(angle * 11.0 + t * 3.0) + 0.13 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
     var y := -island_depth * (t + 0.06 * sin(t * PI)) + 0.95 * sin(angle * 6.0 + t * 8.0) * sin(PI * t) + 0.32 * sin(angle * 15.0 + t * 17.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
@@ -163,7 +163,7 @@ func _add_crystal_citadel() -> void:
     for i in range(13):
         var angle := TAU * float(i) / 13.0
         var distance := 2.0 + float(i % 3) * 1.3
-        var height := 9.100 + float((i * 7) % 7) * 2.2
+        var height := 9.200 + float((i * 7) % 7) * 2.2
         var tower := MeshInstance3D.new()
         var mesh := CylinderMesh.new()
         mesh.top_radius = 0.24
@@ -195,7 +195,7 @@ func _add_palace_architecture() -> void:
     for level in range(3):
         var base := MeshInstance3D.new()
         var floor_mesh := CylinderMesh.new()
-        floor_mesh.top_radius = 5.7408508 - float(level) * 1.4
+        floor_mesh.top_radius = 5.7818511 - float(level) * 1.4
         floor_mesh.bottom_radius = 6.0 - float(level) * 1.4
         floor_mesh.height = 0.55
         base.mesh = floor_mesh
@@ -230,7 +230,7 @@ func _add_palace_architecture() -> void:
         var body := CylinderMesh.new()
         body.top_radius = 0.53
         body.bottom_radius = 0.78
-        body.height = 5.1609993 + float(i % 3) * 1.15
+        body.height = 5.2219996 + float(i % 3) * 1.15
         tower.mesh = body
         tower.position = Vector3(cos(a) * distance, body.height * 0.5, sin(a) * distance)
         tower.material_override = ivory
@@ -578,7 +578,7 @@ func _add_waterfall_spray() -> void:
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var fall_length := 13.0 + float(i) * 0.6
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
-        for j in range(80):
+        for j in range(82):
             var droplet := MeshInstance3D.new()
             droplet.name = "FallSpray_%02d_%02d" % [i, j]
             var mesh := SphereMesh.new()
@@ -632,9 +632,9 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (1.86827860 - 0.58 * t) + 0.19 * sin(t * 18.0 + float(index))
-    var ripple := 0.23427939 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
-    var offset := 1.15 + 0.90628055 * t + 0.19 * sin(t * 13.0 + float(index))
+    var width := (1.88627863 - 0.58 * t) + 0.19 * sin(t * 18.0 + float(index))
+    var ripple := 0.23827942 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
+    var offset := 1.15 + 0.91228058 * t + 0.19 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
