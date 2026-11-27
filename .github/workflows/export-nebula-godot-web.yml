@@ -12,7 +12,7 @@ permissions:
 jobs:
   export-web:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - name: Install Godot 4.3 and Web export templates
@@ -61,6 +61,49 @@ jobs:
           test -s web/nebula.html
           test -s web/nebula.wasm
           test -s web/nebula.pck
+      - name: OMEGA browser pixel verification
+        run: |
+          set -euo pipefail
+          pip install playwright pillow
+          python -m playwright install --with-deps chromium
+          python -m http.server 8765 --directory web >/tmp/nebula-http.log 2>&1 &
+          mkdir -p omega-evidence
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from PIL import Image
+          from collections import Counter
+          import json
+          results = {}
+          with sync_playwright() as p:
+              browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+              for name in ("test", "nebula"):
+                  page = browser.new_page(viewport={"width": 873, "height": 393})
+                  logs = []
+                  page.on("console", lambda msg: logs.append(msg.type + ": " + msg.text))
+                  page.on("pageerror", lambda err: logs.append("PAGEERROR: " + str(err)))
+                  page.goto("http://127.0.0.1:8765/" + name + ".html")
+                  page.wait_for_timeout(25000)
+                  page.screenshot(path="omega-evidence/" + name + ".png")
+                  im = Image.open("omega-evidence/" + name + ".png").convert("RGB")
+                  w,h = im.size
+                  pixels = list(im.crop((w//3,h//3,2*w//3,2*h//3)).getdata())
+                  red = sum(r>100 and r>g*1.6 and r>b*1.6 for r,g,b in pixels)
+                  results[name] = {"red_pixels":red,"distinct_colors":len(Counter(pixels)), "console":logs}
+                  page.close()
+              browser.close()
+          with open("omega-evidence/report.json","w") as f:
+              json.dump(results,f,indent=2)
+          print(json.dumps(results,indent=2))
+          assert results["test"]["red_pixels"] > 100, "Minimal Godot sphere not rendered"
+          assert results["nebula"]["red_pixels"] > 100, "Island visibility probe not rendered"
+          assert results["nebula"]["distinct_colors"] > 100, "Island frame lacks visual diversity"
+          PY
+      - name: Preserve OMEGA browser evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nebula-omega-browser-evidence
+          path: omega-evidence/
       - name: Publish generated web files in NEBULA repository only
         run: |
           set -euo pipefail
