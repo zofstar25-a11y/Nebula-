@@ -1,0 +1,45 @@
+name: NEBULA - Export genuine Godot island to Web
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  export-web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Godot 4.3 and Web export templates
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 -o /tmp/godot.zip https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip
+          unzip -q /tmp/godot.zip -d /tmp
+          chmod +x /tmp/Godot_v4.3-stable_linux.x86_64
+          sudo mv /tmp/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          curl -fL --retry 3 -o /tmp/templates.tpz https://github.com/godotengine/godot-builds/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          unzip -q /tmp/templates.tpz -d /tmp/nebula-templates
+          cp /tmp/nebula-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+          godot --version
+      - name: Validate and import original Godot scene
+        run: |
+          set -euo pipefail
+          godot --headless --path . --editor --quit
+          timeout 100 godot --headless --path . res://scenes/floating_island_prototype.tscn --quit-after 15
+      - name: Export real island to browser
+        run: |
+          set -euo pipefail
+          mkdir -p web
+          godot --headless --path . --export-release "Web" web/nebula.html
+          test -s web/nebula.html
+          test -s web/nebula.wasm
+          test -s web/nebula.pck
+      - name: Publish generated web files in NEBULA repository only
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f web/nebula.html web/nebula.js web/nebula.wasm web/nebula.pck
+          git diff --cached --quiet && exit 0
+          git commit -m "NEBULA: publish verified Godot Web export of original island"
+          git push
