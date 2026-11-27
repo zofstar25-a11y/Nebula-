@@ -49,6 +49,17 @@ jobs:
           echo "Settings file: $SETTINGS_FILE"
           grep -n 'export/android/' "$SETTINGS_FILE" || true
           find "$HOME/.config/godot" -maxdepth 2 -name 'editor_settings*' -print
+      - name: Inspect installed Android SDK packages
+        shell: bash
+        run: |
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          echo "Android SDK location: $SDK"
+          for folder in platforms build-tools platform-tools cmdline-tools; do
+            echo "Installed $folder:"
+            if test -d "$SDK/$folder"; then ls -la "$SDK/$folder"; else echo "MISSING"; fi
+          done
+          echo "Android export preset:"
+          cat export_presets.cfg
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
