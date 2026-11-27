@@ -182,18 +182,18 @@ func _add_cloudscape() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27024
     var mist := StandardMaterial3D.new()
-    mist.albedo_color = Color(0.48, 0.40, 0.72, 0.34)
+    mist.albedo_color = Color(0.53, 0.44, 0.73, 0.24)
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    for i in range(46):
+    for i in range(65):
         var cloud := MeshInstance3D.new()
         var puff := SphereMesh.new()
         puff.radial_segments = 12
         puff.rings = 6
-        puff.radius = rng.randf_range(2.8, 6.0)
+        puff.radius = rng.randf_range(3.8, 7.5)
         cloud.mesh = puff
-        cloud.scale = Vector3(rng.randf_range(1.4, 2.8), rng.randf_range(0.22, 0.48), rng.randf_range(0.8, 1.6))
-        cloud.position = Vector3(rng.randf_range(-65.0, 65.0), rng.randf_range(-18.0, -11.0), rng.randf_range(-35.0, -15.0))
+        cloud.scale = Vector3(rng.randf_range(1.2, 2.2), rng.randf_range(0.65, 1.0), rng.randf_range(1.0, 1.8))
+        cloud.position = Vector3(rng.randf_range(-65.0, 65.0), rng.randf_range(-21.0, -13.0), rng.randf_range(-45.0, -24.0))
         cloud.material_override = mist
         add_child(cloud)
 
