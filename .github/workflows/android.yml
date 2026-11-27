@@ -43,6 +43,20 @@ jobs:
           fi
           printf 'export/android/java_sdk_path = "%s"\nexport/android/android_sdk_path = "%s"\n' "$JAVA_SDK_PATH" "$ANDROID_SDK_PATH" >> "$SETTINGS_FILE"
           echo "Android editor settings configured"
+          echo "Settings file: $SETTINGS_FILE"
+          grep -n 'export/android/' "$SETTINGS_FILE" || true
+          find "$HOME/.config/godot" -maxdepth 2 -name 'editor_settings*' -print
+      - name: Diagnose SDK settings loaded by Godot
+        shell: bash
+        run: |
+          cat > /tmp/nebula_sdk_probe.gd <<'GDSCRIPT'
+          extends EditorScript
+          func _run():
+              var settings = EditorInterface.get_editor_settings()
+              for key in ["export/android/java_sdk_path", "export/android/android_sdk_path"]:
+                  print("NEBULA_SDK_PROBE ", key, " = ", settings.get_setting(key))
+          GDSCRIPT
+          godot --headless --path . --editor --script /tmp/nebula_sdk_probe.gd --quit
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
       - name: Export Android debug APK
