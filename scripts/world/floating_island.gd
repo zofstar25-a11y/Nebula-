@@ -230,7 +230,7 @@ func _add_palace_architecture() -> void:
         var body := CylinderMesh.new()
         body.top_radius = 0.53
         body.bottom_radius = 0.78
-        body.height = 4.3 + float(i % 3)
+        body.height = 5.1 + float(i % 3) * 1.15
         tower.mesh = body
         tower.position = Vector3(cos(a) * distance, body.height * 0.5, sin(a) * distance)
         tower.material_override = ivory
