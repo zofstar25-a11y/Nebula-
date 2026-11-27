@@ -11,7 +11,7 @@ class Handler(BaseHTTPRequestHandler):
    self.send_response(204);self.end_headers();return
   if path.startswith('/web/'):
    name=path.removeprefix('/web/')
-   if name not in ('nebula.html','nebula.js','nebula.wasm','nebula.pck'):
+   if name not in ('nebula.html','nebula.js','nebula.wasm','nebula.pck','test.html','test.js','test.wasm','test.pck'):
     self.send_error(404);return
    source=Path(__file__).resolve().parents[2]/'web'/name
    if not source.is_file():
