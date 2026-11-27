@@ -27,17 +27,20 @@ func _update_status() -> void:
         label.text = "NEBULA: scene racine introuvable"
         return
     var meshes := 0
+    var visible_meshes := 0
     for node in island.get_children():
         if node is MeshInstance3D and node.mesh != null:
             meshes += 1
+            if node.is_visible_in_tree():
+                visible_meshes += 1
     var camera := island.get_node_or_null("PreviewCamera") as Camera3D
     var camera_status := "camera absente"
     if camera != null:
-        camera_status = "camera active: %s" % str(camera.current)
+        camera_status = "camera active: %s | pos=%s | regarde=%s" % [str(camera.current), str(camera.global_position), str(-camera.global_transform.basis.z)]
     var probe := island.get_node_or_null("WebGLVisibilityProbe") as MeshInstance3D
     var extra := "probe absent"
     if camera != null and probe != null:
         var center := camera.unproject_position(probe.global_position)
         var behind := camera.is_position_behind(probe.global_position)
-        extra = "probe ecran=(%.0f,%.0f) derriere=%s visible=%s" % [center.x, center.y, str(behind), str(probe.is_visible_in_tree())]
-    label.text = "NEBULA Godot 4.3 | objets 3D: %d | %s\n%s" % [meshes, camera_status, extra]
+        extra = "probe ecran=(%.0f,%.0f) derriere=%s visible=%s | viewport=%s" % [center.x, center.y, str(behind), str(probe.is_visible_in_tree()), str(camera.get_viewport().get_visible_rect().size)]
+    label.text = "NEBULA Godot 4.3 | objets 3D: %d visibles: %d | %s\n%s" % [meshes, visible_meshes, camera_status, extra]
