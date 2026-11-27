@@ -182,10 +182,10 @@ func _add_cloudscape() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27024
     var mist := StandardMaterial3D.new()
-    mist.albedo_color = Color(0.53, 0.44, 0.73, 0.24)
+    mist.albedo_color = Color(0.60, 0.49, 0.80, 0.20)
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-    for i in range(65):
+    for i in range(85):
         var cloud := MeshInstance3D.new()
         var puff := SphereMesh.new()
         puff.radial_segments = 12
