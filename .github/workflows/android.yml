@@ -1,0 +1,39 @@
+name: NEBULA Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install export templates
+        shell: bash
+        run: |
+          mkdir -p ~/.local/share/godot/export_templates/4.3.stable
+          wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz -O /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/godot-templates
+          cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.3.stable/
+      - name: Generate debug signing key
+        shell: bash
+        run: |
+          keytool -genkeypair -v -keystore /tmp/nebula-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NEBULA Debug,O=NEBULA,C=FR"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/nebula-debug.keystore" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
+          echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android" >> "$GITHUB_ENV"
+      - name: Import resources
+        run: godot --headless --path . --editor --import --quit
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path . --export-debug Android build/NEBULA-debug.apk
+          test -s build/NEBULA-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NEBULA-Android-debug
+          path: build/NEBULA-debug.apk
