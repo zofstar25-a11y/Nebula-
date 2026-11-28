@@ -23,6 +23,7 @@ func _ready() -> void:
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
+    _animate_water_surfaces()
     var camera := get_node_or_null("PreviewCamera") as Camera3D
     if camera:
         camera.position = Vector3(0, 8, 32)
@@ -538,8 +539,11 @@ func _add_waterfalls() -> void:
             var p01 := _waterfall_point(edge, outward, tangent, t0, fall_length, 1.0, i)
             var p10 := _waterfall_point(edge, outward, tangent, t1, fall_length, -1.0, i)
             var p11 := _waterfall_point(edge, outward, tangent, t1, fall_length, 1.0, i)
-            for v in [p00, p10, p01, p01, p10, p11]:
-                tool.add_vertex(v)
+            var points := [p00, p10, p01, p01, p10, p11]
+            var coords := [Vector2(0,t0), Vector2(0,t1), Vector2(1,t0), Vector2(1,t0), Vector2(0,t1), Vector2(1,t1)]
+            for k in range(6):
+                tool.set_uv(coords[k])
+                tool.add_vertex(points[k])
         tool.generate_normals()
         var fall := MeshInstance3D.new()
         fall.name = "WaterfallRibbon_%02d" % i
@@ -733,3 +737,21 @@ func _add_deep_roots() -> void:
                 gem.rotation.z = float(j - 1) * 0.4
                 gem.material_override = crystal
                 add_child(gem)
+
+func _animate_water_surfaces() -> void:
+    var shader := Shader.new()
+    shader.code = """shader_type spatial;
+render_mode unshaded, cull_disabled;
+void fragment() {
+    float flow = UV.y * 19.0 - TIME * 3.0;
+    float strands = sin(UV.x * 87.0 + sin(flow * 0.7) * 1.4);
+    float waves = sin(flow + UV.x * 12.0);
+    float foam = smoothstep(0.42, 0.92, strands * 0.65 + waves * 0.35);
+    ALBEDO = mix(vec3(0.035, 0.48, 0.84), vec3(0.85, 0.98, 1.0), foam);
+    ALPHA = 0.88;
+}"""
+    var mat := ShaderMaterial.new()
+    mat.shader = shader
+    for child in get_children():
+        if child is MeshInstance3D and String(child.name).begins_with("WaterfallRibbon_"):
+            child.material_override = mat
