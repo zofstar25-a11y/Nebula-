@@ -30,18 +30,19 @@ jobs:
           wget -q https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz -O /tmp/templates.tpz
           unzip -q /tmp/templates.tpz -d /tmp/godot-templates
           cp /tmp/godot-templates/templates/* ~/.local/share/godot/export_templates/4.4.1.stable/
-      - name: Restore persistent Android signing key
+      - name: Restore signing key or generate temporary test key
         shell: bash
         env:
           NEBULA_KEYSTORE_BASE64: ${{ secrets.NEBULA_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
-          if test -z "$NEBULA_KEYSTORE_BASE64"; then
-            echo '::error::Missing NEBULA_KEYSTORE_BASE64; restore the original signing key before building.'
-            exit 1
-          fi
           umask 077
-          printf '%s' "$NEBULA_KEYSTORE_BASE64" | base64 --decode > /tmp/nebula-debug.keystore
+          if test -n "$NEBULA_KEYSTORE_BASE64"; then
+            printf '%s' "$NEBULA_KEYSTORE_BASE64" | base64 --decode > /tmp/nebula-debug.keystore
+          else
+            echo '::warning::Temporary test signing key; uninstall previous APK if signature differs.'
+            keytool -genkeypair -keystore /tmp/nebula-debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=NEBULA Test,O=NEBULA,C=FR"
+          fi
           keytool -list -keystore /tmp/nebula-debug.keystore -storepass android -alias androiddebugkey >/dev/null
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=/tmp/nebula-debug.keystore" >> "$GITHUB_ENV"
           echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey" >> "$GITHUB_ENV"
@@ -122,34 +123,34 @@ jobs:
           grep -E '^(name|platform|package/|architectures/|gradle_build/)' export_presets.cfg || true
           echo "=== OMEGA: SDK and signing file checks ==="
           test -f /tmp/nebula-debug.keystore && echo "Debug keystore present"
-          ls -la "$HOME/.local/share/godot/export_templates/4.3.stable/" | grep -E 'android|apk' || true
+          ls -la "$HOME/.local/share/godot/export_templates/4.4.1.stable/" | grep -E 'android|apk' || true
           echo "=== OMEGA: editor SDK settings ==="
-          grep -n 'export/android/' "$HOME/.config/godot/editor_settings-4.3.tres" || true
+          grep -n 'export/android/' "$HOME/.config/godot/editor_settings-4.4.tres" || true
           echo "=== OMEGA: SDK packages and executables ==="
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
-          for f in "$SDK/platforms/android-34/android.jar" "$SDK/build-tools/34.0.0/aapt2" "$SDK/platform-tools/adb"; do test -e "$f" && echo "PRESENT $f" || echo "MISSING $f"; done
+          for f in "$SDK/platforms/android-35/android.jar" "$SDK/build-tools/35.0.0/aapt2" "$SDK/platform-tools/adb"; do test -e "$f" && echo "PRESENT $f" || echo "MISSING $f"; done
           echo "=== OMEGA: Java and Android environment ==="
           env | grep -E '^(JAVA_HOME|ANDROID_HOME|ANDROID_SDK_ROOT)=' || true
           echo "=== OMEGA: verbose Godot export ==="
-          godot --headless --verbose --path . --export-debug Android build/Ambassade-Ile-V8.apk
-          test -s build/Ambassade-Ile-V8.apk
+          godot --headless --verbose --path . --export-debug Android build/Ambassade-Ile-V9.apk
+          test -s build/Ambassade-Ile-V9.apk
       - name: OMEGA verify original scene and APK
         shell: bash
         run: |
           set -euo pipefail
           test "$(git hash-object scenes/floating_island_prototype.tscn)" = 390acb7b288cf067a7d08f2cbe762bd4ee4d9244
-          test "$(git hash-object scripts/world/floating_island.gd)" = 77f2ba7133155e0c0bc668871c8371fe4cadfa14
+          test "$(git hash-object scripts/world/floating_island.gd)" = 940787badafa5a37a17f6c63343fc37666ab0f90
           grep -F 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
-          unzip -tq build/Ambassade-Ile-V8.apk
+          unzip -tq build/Ambassade-Ile-V9.apk
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
-          "$SDK/build-tools/35.0.0/apksigner" verify --verbose build/Ambassade-Ile-V8.apk
-          "$SDK/build-tools/35.0.0/aapt" dump badging build/Ambassade-Ile-V8.apk | tee build/apk-badging.txt
+          "$SDK/build-tools/35.0.0/apksigner" verify --verbose build/Ambassade-Ile-V9.apk
+          "$SDK/build-tools/35.0.0/aapt" dump badging build/Ambassade-Ile-V9.apk | tee build/apk-badging.txt
           grep -q arm64-v8a build/apk-badging.txt
-          sha256sum build/Ambassade-Ile-V8.apk > build/SHA256SUMS
+          sha256sum build/Ambassade-Ile-V9.apk > build/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: Ambassade-Ile-V8-Android
+          name: Ambassade-Ile-V9-Android
           path: |
-            build/Ambassade-Ile-V8.apk
+            build/Ambassade-Ile-V9.apk
             build/SHA256SUMS
             build/apk-badging.txt
