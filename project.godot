@@ -2,8 +2,8 @@
 config_version=5
 
 [application]
-config/name="NEBULA"
-run/main_scene="res://scenes/home.tscn"
+config/name="Ambassade Ile"
+run/main_scene="res://scenes/floating_island_prototype.tscn"
 config/features=PackedStringArray("4.3", "GL Compatibility")
 
 [rendering]
