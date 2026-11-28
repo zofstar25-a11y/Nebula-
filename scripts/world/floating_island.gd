@@ -1,6 +1,6 @@
 extends Node3D
 # NEBULA: second visual prototype, isolated from approved home scene.
-@export var island_radius: float = 29.69848481
+@export var island_radius: float = 42.0
 @export var island_depth: float = 23.0
 @export var segments: int = 64
 @export var rings: int = 18
@@ -667,7 +667,7 @@ func _set_atmosphere() -> void:
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
-var orbit_distance: float = 83.0
+var orbit_distance: float = 117.4
 var orbit_touches: Dictionary = {}
 
 func _orbit_update() -> void:
@@ -698,7 +698,7 @@ func _input(event: InputEvent) -> void:
             var old_distance: float = other.distance_to(orbit_touches[event.index])
             var new_distance: float = other.distance_to(event.position)
             if old_distance > 1.0 and new_distance > 1.0:
-                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 150.0)
+                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 220.0)
         orbit_touches[event.index] = event.position
         _orbit_update()
 
