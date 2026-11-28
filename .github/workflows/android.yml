@@ -122,7 +122,23 @@ jobs:
           echo "=== OMEGA: verbose Godot export ==="
           godot --headless --verbose --path . --export-debug Android build/Ambassade-Ile.apk
           test -s build/Ambassade-Ile.apk
+      - name: OMEGA verify original scene and APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          git show 7f38019dc90f03bbc6bee1a75c97e1a2601109e2:scripts/world/floating_island.gd > /tmp/original.gd
+          python3 -c 'from pathlib import Path; a=Path("/tmp/original.gd").read_text(); b=Path("scripts/world/floating_island.gd").read_text(); assert b.split("# Independent orbit controls")[0].strip().replace("    _orbit_update()\n","")==a.strip()'
+          grep -F 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
+          unzip -tq build/Ambassade-Ile.apk
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          "$SDK/build-tools/35.0.0/apksigner" verify --verbose build/Ambassade-Ile.apk
+          "$SDK/build-tools/35.0.0/aapt" dump badging build/Ambassade-Ile.apk | tee build/apk-badging.txt
+          grep -q arm64-v8a build/apk-badging.txt
+          sha256sum build/Ambassade-Ile.apk > build/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
           name: Ambassade-Ile-Android
-          path: build/Ambassade-Ile.apk
+          path: |
+            build/Ambassade-Ile.apk
+            build/SHA256SUMS
+            build/apk-badging.txt
