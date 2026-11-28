@@ -116,6 +116,31 @@ jobs:
           fi
       - name: Import resources
         run: godot --headless --path . --editor --import --quit
+      - name: OMEGA desktop visual startup
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb x11-utils imagemagick libgl1-mesa-dri
+          mkdir -p build
+          xvfb-run -a -s "-screen 0 1280x720x24" bash -c '
+            export LIBGL_ALWAYS_SOFTWARE=1
+            godot --path . --rendering-method gl_compatibility --resolution 1100x620 > build/startup.log 2>&1 &
+            pid=$!
+            trap "kill $pid 2>/dev/null || true" EXIT
+            sleep 35
+            kill -0 "$pid"
+            import -window root build/startup.png
+            if grep -E "SCRIPT ERROR|Parse Error|Shader compilation failed" build/startup.log; then exit 1; fi
+            test "$(identify -format "%k" build/startup.png)" -gt 100
+          '
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: OMEGA-V9-visual
+          path: |
+            build/startup.png
+            build/startup.log
       - name: Export Android debug APK
         run: |
           mkdir -p build
@@ -139,7 +164,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(git hash-object scenes/floating_island_prototype.tscn)" = 390acb7b288cf067a7d08f2cbe762bd4ee4d9244
-          test "$(git hash-object scripts/world/floating_island.gd)" = 940787badafa5a37a17f6c63343fc37666ab0f90
+          test "$(git hash-object scripts/world/floating_island.gd)" = 407b3ee4647c1b4ba2b3591b99d262d173f0942a
           grep -F 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
           unzip -tq build/Ambassade-Ile-V9.apk
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
