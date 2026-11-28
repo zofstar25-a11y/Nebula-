@@ -33,6 +33,7 @@ func _ready() -> void:
     _add_cliff_strata()
     _add_cliff_fins()
     _add_deep_roots()
+    _add_atlas_underside()
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
@@ -679,7 +680,7 @@ func _set_atmosphere() -> void:
 
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
-var orbit_pitch: float = 0.30
+var orbit_pitch: float = 0.22
 var orbit_distance: float = 234.8
 var orbit_touches: Dictionary = {}
 var orbit_target := Vector3(0, -5, 0)
@@ -689,7 +690,9 @@ func _orbit_update() -> void:
     if cam == null:
         return
     var rotation_basis := Basis(Vector3.UP, orbit_yaw) * Basis(Vector3.RIGHT, -orbit_pitch)
-    cam.global_transform = Transform3D(rotation_basis, orbit_target + rotation_basis.z * orbit_distance)
+    cam.transform = Transform3D(rotation_basis, orbit_target + rotation_basis.z * orbit_distance)
+    cam.h_offset = 0.0
+    cam.v_offset = 0.0
     cam.far = 5000.0
     cam.near = 0.05
 
@@ -702,22 +705,25 @@ func _input(event: InputEvent) -> void:
     elif event is InputEventScreenDrag:
         if not orbit_touches.has(event.index):
             return
+        var previous: Vector2 = orbit_touches[event.index]
+        var delta: Vector2 = event.position - previous
         if orbit_touches.size() == 1:
-            orbit_yaw = wrapf(orbit_yaw - event.relative.x * 0.008, -PI, PI)
-            orbit_pitch = wrapf(orbit_pitch + event.relative.y * 0.008, -PI, PI)
+            orbit_yaw = wrapf(orbit_yaw - delta.x * 0.008, -PI, PI)
+            orbit_pitch = wrapf(orbit_pitch + delta.y * 0.008, -PI, PI)
         elif orbit_touches.size() == 2:
-            var other: Vector2 = Vector2.ZERO
+            var other := Vector2.ZERO
             for key in orbit_touches:
                 if key != event.index:
                     other = orbit_touches[key]
-            var old_distance: float = other.distance_to(orbit_touches[event.index])
-            var new_distance: float = other.distance_to(event.position)
-            if old_distance > 1.0 and new_distance > 1.0:
-                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 0.5, 2000.0)
-            var cam := get_node_or_null("PreviewCamera") as Camera3D
-            if cam != null:
-                var pan_scale := 2.0 * orbit_distance * tan(deg_to_rad(cam.fov) * 0.5) / maxf(1.0, get_viewport().get_visible_rect().size.y)
-                orbit_target += (-cam.global_transform.basis.x * event.relative.x + cam.global_transform.basis.y * event.relative.y) * pan_scale * 0.5
+            var old_span := previous - other
+            var new_span := event.position - other
+            if old_span.length() > 4.0 and new_span.length() > 4.0:
+                orbit_distance = clampf(orbit_distance * old_span.length() / new_span.length(), 0.5, 2000.0)
+                var cam := get_node_or_null("PreviewCamera") as Camera3D
+                if cam != null:
+                    var pan_delta := (delta - old_span.normalized() * (new_span.length() - old_span.length())) * 0.5
+                    var pan_scale := 2.0 * orbit_distance * tan(deg_to_rad(cam.fov) * 0.5) / maxf(1.0, get_viewport().get_visible_rect().size.y)
+                    orbit_target += (-cam.global_transform.basis.x * pan_delta.x + cam.global_transform.basis.y * pan_delta.y) * pan_scale
         orbit_touches[event.index] = event.position
         _orbit_update()
 
@@ -774,3 +780,39 @@ void fragment() {
     for child in get_children():
         if child is MeshInstance3D and String(child.name).begins_with("WaterfallRibbon_"):
             child.material_override = mat
+
+func _add_atlas_underside() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 90207
+    var tones := [Color(0.48,0.39,0.52), Color(0.34,0.29,0.43), Color(0.62,0.49,0.48), Color(0.26,0.24,0.37)]
+    var tool := SurfaceTool.new()
+    tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+    var mat := _make_material(Color.WHITE)
+    mat.vertex_color_use_as_albedo = true
+    mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+    tool.set_material(mat)
+    for i in range(84):
+        var a := TAU * float(i) / 84.0 + rng.randf_range(-0.035,0.035)
+        var t := rng.randf_range(0.12,0.65)
+        var anchor := _rock_point(t,a)
+        var radial := Vector3(cos(a),0,sin(a))
+        var tangent := Vector3(-sin(a),0,cos(a))
+        var width := rng.randf_range(2.0,5.8)
+        var length := rng.randf_range(10.0,25.0)
+        var tip := anchor + Vector3.DOWN * length - radial * rng.randf_range(1.0,7.0)
+        var ring: Array[Vector3] = []
+        for j in range(6):
+            var b := TAU * float(j)/6.0
+            ring.append(anchor + (radial*cos(b)+tangent*sin(b))*width*rng.randf_range(0.75,1.2))
+        for j in range(6):
+            var k := (j+1)%6
+            var mid0 := ring[j].lerp(tip,0.40) + radial*0.8
+            var mid1 := ring[k].lerp(tip,0.40) + radial*0.8
+            for v in [ring[j],ring[k],mid0,mid0,ring[k],mid1,mid0,mid1,tip]:
+                tool.set_color(tones[(i+j)%tones.size()])
+                tool.add_vertex(v)
+    tool.generate_normals()
+    var roots := MeshInstance3D.new()
+    roots.name = "AtlasFacetedRockRoots"
+    roots.mesh = tool.commit()
+    add_child(roots)
