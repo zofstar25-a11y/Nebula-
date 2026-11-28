@@ -2,7 +2,7 @@ name: NEBULA Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [ambassade-v5]
+    branches: [ambassade-v6]
 permissions:
   contents: read
 jobs:
@@ -122,25 +122,25 @@ jobs:
           echo "=== OMEGA: Java and Android environment ==="
           env | grep -E '^(JAVA_HOME|ANDROID_HOME|ANDROID_SDK_ROOT)=' || true
           echo "=== OMEGA: verbose Godot export ==="
-          godot --headless --verbose --path . --export-debug Android build/Ambassade-Ile-V5.apk
-          test -s build/Ambassade-Ile-V5.apk
+          godot --headless --verbose --path . --export-debug Android build/Ambassade-Ile-V6.apk
+          test -s build/Ambassade-Ile-V6.apk
       - name: OMEGA verify original scene and APK
         shell: bash
         run: |
           set -euo pipefail
           test "$(git hash-object scenes/floating_island_prototype.tscn)" = 390acb7b288cf067a7d08f2cbe762bd4ee4d9244
-          test "$(git hash-object scripts/world/floating_island.gd)" = 172b9a744927dad29283d2e70db37548cd43b76d
+          test "$(git hash-object scripts/world/floating_island.gd)" = f181e17f820bb114258f08c1eabe0bbea9d7169f
           grep -F 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
-          unzip -tq build/Ambassade-Ile-V5.apk
+          unzip -tq build/Ambassade-Ile-V6.apk
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
-          "$SDK/build-tools/35.0.0/apksigner" verify --verbose build/Ambassade-Ile-V5.apk
-          "$SDK/build-tools/35.0.0/aapt" dump badging build/Ambassade-Ile-V5.apk | tee build/apk-badging.txt
+          "$SDK/build-tools/35.0.0/apksigner" verify --verbose build/Ambassade-Ile-V6.apk
+          "$SDK/build-tools/35.0.0/aapt" dump badging build/Ambassade-Ile-V6.apk | tee build/apk-badging.txt
           grep -q arm64-v8a build/apk-badging.txt
-          sha256sum build/Ambassade-Ile-V5.apk > build/SHA256SUMS
+          sha256sum build/Ambassade-Ile-V6.apk > build/SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: Ambassade-Ile-V5-Android
+          name: Ambassade-Ile-V6-Android
           path: |
-            build/Ambassade-Ile-V5.apk
+            build/Ambassade-Ile-V6.apk
             build/SHA256SUMS
             build/apk-badging.txt
