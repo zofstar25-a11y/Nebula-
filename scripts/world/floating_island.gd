@@ -1,6 +1,6 @@
 extends Node3D
 # NEBULA: second visual prototype, isolated from approved home scene.
-@export var island_radius: float = 59.39696962
+@export var island_radius: float = 84.0
 @export var island_depth: float = 23.0
 @export var segments: int = 64
 @export var rings: int = 18
@@ -24,7 +24,7 @@ func _ready() -> void:
             palace_parts.append(part)
     for part in palace_parts:
         part.reparent(palace_root, false)
-    palace_root.scale = Vector3(sqrt(2.0), 1.0, sqrt(2.0))
+    palace_root.scale = Vector3(2.0, 1.0, 2.0)
     _add_crystal_outcrops()
     _add_cloudscape()
     _add_cliff_details()
@@ -126,7 +126,7 @@ func _add_landscape_details() -> void:
     rng.seed = 27011
     for i in range(96):
         var angle := rng.randf_range(0.0, TAU)
-        var distance := rng.randf_range(12.0, island_radius * 0.85)
+        var distance := rng.randf_range(17.0, island_radius * 0.85)
         var pos := Vector3(cos(angle) * distance, 0.10, sin(angle) * distance)
         var height := rng.randf_range(2.8, 5.4)
         var trunk := MeshInstance3D.new()
@@ -680,7 +680,7 @@ func _set_atmosphere() -> void:
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
-var orbit_distance: float = 166.0
+var orbit_distance: float = 234.8
 var orbit_touches: Dictionary = {}
 
 func _orbit_update() -> void:
@@ -711,7 +711,7 @@ func _input(event: InputEvent) -> void:
             var old_distance: float = other.distance_to(orbit_touches[event.index])
             var new_distance: float = other.distance_to(event.position)
             if old_distance > 1.0 and new_distance > 1.0:
-                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 310.0)
+                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 440.0)
         orbit_touches[event.index] = event.position
         _orbit_update()
 
