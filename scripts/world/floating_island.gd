@@ -29,26 +29,66 @@ func _ready() -> void:
     call_deferred("_build_full_island")
 
 func _build_full_island() -> void:
+    var groups: Array[Array] = []
+    var start__build_island: int = get_child_count()
     _build_island()
+    groups.append(get_children().slice(start__build_island))
+    var start__add_landscape_details: int = get_child_count()
     _add_landscape_details()
+    groups.append(get_children().slice(start__add_landscape_details))
+    var start__add_crystal_citadel: int = get_child_count()
     _add_crystal_citadel()
+    groups.append(get_children().slice(start__add_crystal_citadel))
+    var start__add_palace_architecture: int = get_child_count()
     _add_palace_architecture()
+    groups.append(get_children().slice(start__add_palace_architecture))
+    var start__add_terrace_bridges: int = get_child_count()
     _add_terrace_bridges()
+    groups.append(get_children().slice(start__add_terrace_bridges))
+    var start__add_palace_gothic_details: int = get_child_count()
     _add_palace_gothic_details()
+    groups.append(get_children().slice(start__add_palace_gothic_details))
+    var start__add_crystal_outcrops: int = get_child_count()
     _add_crystal_outcrops()
+    groups.append(get_children().slice(start__add_crystal_outcrops))
+    var start__add_cloudscape: int = get_child_count()
     _add_cloudscape()
+    groups.append(get_children().slice(start__add_cloudscape))
+    var start__add_cliff_details: int = get_child_count()
     _add_cliff_details()
+    groups.append(get_children().slice(start__add_cliff_details))
+    var start__add_ground_details: int = get_child_count()
     _add_ground_details()
+    groups.append(get_children().slice(start__add_ground_details))
+    var start__add_mossy_rock_details: int = get_child_count()
     _add_mossy_rock_details()
+    groups.append(get_children().slice(start__add_mossy_rock_details))
+    var start__add_cliff_strata: int = get_child_count()
     _add_cliff_strata()
+    groups.append(get_children().slice(start__add_cliff_strata))
+    var start__add_cliff_fins: int = get_child_count()
     _add_cliff_fins()
+    groups.append(get_children().slice(start__add_cliff_fins))
+    var start__add_waterfalls: int = get_child_count()
     _add_waterfalls()
+    groups.append(get_children().slice(start__add_waterfalls))
+    var start__add_waterfall_spray: int = get_child_count()
     _add_waterfall_spray()
+    groups.append(get_children().slice(start__add_waterfall_spray))
+    var start__add_waterfall_sources: int = get_child_count()
     _add_waterfall_sources()
+    groups.append(get_children().slice(start__add_waterfall_sources))
     print("NEBULA_ISLAND_BUILT children=", get_child_count())
     if OS.has_feature("web"):
         var mode = JavaScriptBridge.eval("new URLSearchParams(location.search).get('omega') || ''")
-        if mode == "flat":
+        if str(mode).begins_with("group"):
+            var group_index: int = int(str(mode).trim_prefix("group"))
+            for i in range(groups.size()):
+                if i != 0 and i != group_index:
+                    for item in groups[i]:
+                        if item is MeshInstance3D:
+                            item.hide()
+        elif mode == "flat":
             var atmosphere := get_node("FantasyAtmosphere") as WorldEnvironment
             atmosphere.environment.background_mode = Environment.BG_COLOR
             atmosphere.environment.background_color = Color(0.08, 0.12, 0.20)
