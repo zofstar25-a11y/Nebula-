@@ -62,14 +62,14 @@ func _build_island() -> void:
     # Uneven grassy plateau, with a rim following the cliff silhouette.
     var meadow_tool := SurfaceTool.new()
     meadow_tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-    var grass_material := _make_material(Color(0.20, 0.39, 0.26))
+    var grass_material := _make_material(Color(0.32, 0.56, 0.28))
     grass_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     meadow_tool.set_material(grass_material)
     for step in range(segments):
         var a0 := TAU * float(step) / float(segments)
         var a1 := TAU * float(step + 1) / float(segments)
-        var edge0 := _rock_point(0.0, a0)
-        var edge1 := _rock_point(0.0, a1)
+        var edge0 := _rock_point(0.0, a0) + Vector3.UP * 0.08
+        var edge1 := _rock_point(0.0, a1) + Vector3.UP * 0.08
         var middle := Vector3(0.0, 0.25, 0.0)
         meadow_tool.add_vertex(middle)
         meadow_tool.add_vertex(edge1)
@@ -98,11 +98,11 @@ func _build_island() -> void:
 
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
-    var upper := 1.0 - 0.018 * smoothstep(0.0, 0.42, t)
+    var upper := 1.0 - 0.36 * smoothstep(0.0, 0.55, t)
     var lower := pow(max(0.0, 1.0 - t), 1.25)
     var shoulder := lerpf(upper, lower, smoothstep(0.44, 0.97, t))
     var lobes := 1.0 + 0.2083814 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
-    var ridges := 0.2383904 * sin(angle * 11.0 + t * 3.0) + 0.13 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
+    var ridges := 0.10 * sin(angle * 11.0 + t * 3.0) + 0.055 * cos(angle * 19.0 - t * 4.0) + 0.035 * sin(angle * 27.0 + t * 12.0)
     var radius := island_radius * (0.055 * (1.0 - t) + shoulder * (lobes + ridges))
     var y := -island_depth * (t + 0.06 * sin(t * PI)) + 0.95 * sin(angle * 6.0 + t * 8.0) * sin(PI * t) + 0.32 * sin(angle * 15.0 + t * 17.0) * sin(PI * t)
     return Vector3(cos(angle) * radius, y, sin(angle) * radius)
@@ -512,7 +512,7 @@ func _add_cliff_fins() -> void:
 func _add_waterfalls() -> void:
     # V6: ribbon meshes instead of rigid boxes, with taper and sideways drift.
     var water := StandardMaterial3D.new()
-    water.albedo_color = Color(0.27, 0.76, 1.0, 0.65)
+    water.albedo_color = Color(0.12, 0.72, 1.0, 0.90)
     water.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     water.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     water.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -550,7 +550,7 @@ func _add_waterfalls() -> void:
             var filament := SurfaceTool.new()
             filament.begin(Mesh.PRIMITIVE_TRIANGLES)
             filament.set_material(foam)
-            var side_center := -0.86 + float(strand) * 0.24
+            var side_center := -0.94 + float(strand) * 0.18
             for step in range(48):
                 var t0 := float(step) / 48.0
                 var t1 := float(step + 1) / 48.0
@@ -637,7 +637,7 @@ func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: floa
     # A slight outward drift keeps the water in front of the upper rock wall.
     var width := (2.8 - 0.65 * t) + 0.19 * sin(t * 18.0 + float(index))
     var ripple := 0.26627963 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
-    var offset := 1.15 + 0.95428079 * t + 0.19 * sin(t * 13.0 + float(index))
+    var offset := 0.35 + 2.2 * t + 0.19 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
 
 func _set_atmosphere() -> void:
@@ -663,7 +663,7 @@ func _set_atmosphere() -> void:
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
-var orbit_distance: float = 68.0
+var orbit_distance: float = 57.0
 var orbit_touches: Dictionary = {}
 
 func _orbit_update() -> void:
