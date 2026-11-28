@@ -6,6 +6,8 @@ extends Node3D
 @export var rings: int = 18
 
 func _ready() -> void:
+    _set_atmosphere()
+    _orbit_update()
     _build_island()
     _add_landscape_details()
     var palace_start := get_child_count()
@@ -38,11 +40,6 @@ func _ready() -> void:
     _add_waterfall_spray()
     _add_waterfall_sources()
     _animate_water_surfaces()
-    var camera := get_node_or_null("PreviewCamera") as Camera3D
-    if camera:
-        camera.position = Vector3(0, 8, 32)
-        camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
-    _set_atmosphere()
     _orbit_update()
 
 func _make_material(color: Color) -> StandardMaterial3D:
