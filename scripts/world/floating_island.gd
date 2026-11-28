@@ -682,14 +682,16 @@ var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
 var orbit_distance: float = 234.8
 var orbit_touches: Dictionary = {}
+var orbit_target := Vector3(0, -5, 0)
 
 func _orbit_update() -> void:
     var cam := get_node_or_null("PreviewCamera") as Camera3D
     if cam == null:
         return
-    var target := Vector3(0, -5, 0)
-    cam.position = target + Vector3(sin(orbit_yaw)*cos(orbit_pitch), sin(orbit_pitch), cos(orbit_yaw)*cos(orbit_pitch))*orbit_distance
-    cam.look_at(target, Vector3.UP)
+    var rotation_basis := Basis(Vector3.UP, orbit_yaw) * Basis(Vector3.RIGHT, -orbit_pitch)
+    cam.global_transform = Transform3D(rotation_basis, orbit_target + rotation_basis.z * orbit_distance)
+    cam.far = 5000.0
+    cam.near = 0.05
 
 func _input(event: InputEvent) -> void:
     if event is InputEventScreenTouch:
@@ -701,8 +703,8 @@ func _input(event: InputEvent) -> void:
         if not orbit_touches.has(event.index):
             return
         if orbit_touches.size() == 1:
-            orbit_yaw -= event.relative.x * 0.008
-            orbit_pitch = clampf(orbit_pitch + event.relative.y * 0.008, -1.50, 1.50)
+            orbit_yaw = wrapf(orbit_yaw - event.relative.x * 0.008, -PI, PI)
+            orbit_pitch = wrapf(orbit_pitch + event.relative.y * 0.008, -PI, PI)
         elif orbit_touches.size() == 2:
             var other: Vector2 = Vector2.ZERO
             for key in orbit_touches:
@@ -711,7 +713,11 @@ func _input(event: InputEvent) -> void:
             var old_distance: float = other.distance_to(orbit_touches[event.index])
             var new_distance: float = other.distance_to(event.position)
             if old_distance > 1.0 and new_distance > 1.0:
-                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 440.0)
+                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 0.5, 2000.0)
+            var cam := get_node_or_null("PreviewCamera") as Camera3D
+            if cam != null:
+                var pan_scale := 2.0 * orbit_distance * tan(deg_to_rad(cam.fov) * 0.5) / maxf(1.0, get_viewport().get_visible_rect().size.y)
+                orbit_target += (-cam.global_transform.basis.x * event.relative.x + cam.global_transform.basis.y * event.relative.y) * pan_scale * 0.5
         orbit_touches[event.index] = event.position
         _orbit_update()
 
