@@ -27,6 +27,7 @@ func _ready() -> void:
         camera.position = Vector3(0, 8, 32)
         camera.look_at(Vector3(0, -5.0, 0), Vector3.UP)
     _set_atmosphere()
+    _orbit_update()
 
 func _make_material(color: Color) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -656,3 +657,41 @@ func _set_atmosphere() -> void:
     env.ambient_light_energy = 1.2
     environment.environment = env
     add_child(environment)
+
+# Independent orbit controls; no geometry changes.
+var orbit_yaw: float = 0.0
+var orbit_pitch: float = 0.30
+var orbit_distance: float = 48.0
+var orbit_touches: Dictionary = {}
+
+func _orbit_update() -> void:
+    var cam := get_node_or_null("PreviewCamera") as Camera3D
+    if cam == null:
+        return
+    var target := Vector3(0, -5, 0)
+    cam.position = target + Vector3(sin(orbit_yaw)*cos(orbit_pitch), sin(orbit_pitch), cos(orbit_yaw)*cos(orbit_pitch))*orbit_distance
+    cam.look_at(target, Vector3.UP)
+
+func _input(event: InputEvent) -> void:
+    if event is InputEventScreenTouch:
+        if event.pressed:
+            orbit_touches[event.index] = event.position
+        else:
+            orbit_touches.erase(event.index)
+    elif event is InputEventScreenDrag:
+        if not orbit_touches.has(event.index):
+            return
+        if orbit_touches.size() == 1:
+            orbit_yaw -= event.relative.x * 0.008
+            orbit_pitch = clampf(orbit_pitch + event.relative.y * 0.008, -1.50, 1.50)
+        elif orbit_touches.size() == 2:
+            var other: Vector2 = Vector2.ZERO
+            for key in orbit_touches:
+                if key != event.index:
+                    other = orbit_touches[key]
+            var old_distance: float = other.distance_to(orbit_touches[event.index])
+            var new_distance: float = other.distance_to(event.position)
+            if old_distance > 1.0 and new_distance > 1.0:
+                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 100.0)
+        orbit_touches[event.index] = event.position
+        _orbit_update()
