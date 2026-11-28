@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -126,7 +128,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          git show 7f38019dc90f03bbc6bee1a75c97e1a2601109e2:scripts/world/floating_island.gd > /tmp/original.gd
+          git cat-file blob d2144a6d77c03bdaad7c1854a4a915057aaebe07 > /tmp/original.gd
+          test "$(git hash-object scenes/floating_island_prototype.tscn)" = 390acb7b288cf067a7d08f2cbe762bd4ee4d9244
           python3 -c 'from pathlib import Path; a=Path("/tmp/original.gd").read_text(); b=Path("scripts/world/floating_island.gd").read_text(); assert b.split("# Independent orbit controls")[0].strip().replace("    _orbit_update()\n","")==a.strip()'
           grep -F 'run/main_scene="res://scenes/floating_island_prototype.tscn"' project.godot
           unzip -tq build/Ambassade-Ile.apk
