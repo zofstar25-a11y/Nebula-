@@ -83,7 +83,7 @@ func _build_full_island() -> void:
         var ray_end := probe.global_position
         for child in get_children():
             if child is MeshInstance3D and child != probe and child.visible and child.mesh:
-                var inv := child.global_transform.affine_inverse()
+                var inv: Transform3D = (child as MeshInstance3D).global_transform.affine_inverse()
                 if child.get_aabb().intersects_segment(inv * ray_start, inv * ray_end) != null:
                     print("OMEGA potential occluder=", child.name, " bounds=", child.get_aabb(), " position=", child.global_position)
         print("OMEGA mode=", mode, " camera=", active, " projection=", active.unproject_position(probe.global_position), " behind=", active.is_position_behind(probe.global_position), " mask=", active.cull_mask, " layers=", probe.layers)
