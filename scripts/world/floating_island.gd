@@ -1,6 +1,6 @@
 extends Node3D
 # NEBULA: second visual prototype, isolated from approved home scene.
-@export var island_radius: float = 21.0
+@export var island_radius: float = 29.69848481
 @export var island_depth: float = 23.0
 @export var segments: int = 64
 @export var rings: int = 18
@@ -111,7 +111,7 @@ func _rock_point(t: float, angle: float) -> Vector3:
 func _add_landscape_details() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = 27011
-    for i in range(48):
+    for i in range(96):
         var angle := rng.randf_range(0.0, TAU)
         var distance := rng.randf_range(8.0, island_radius * 0.85)
         var pos := Vector3(cos(angle) * distance, 0.10, sin(angle) * distance)
@@ -151,7 +151,7 @@ func _add_landscape_details() -> void:
         rock.mesh = rock_mesh
         rock.scale = Vector3(rng.randf_range(0.65, 1.4), 1, rng.randf_range(0.6, 1.25))
         rock.rotation = Vector3(rng.randf_range(-0.8, 0.8), rng.randf_range(0, TAU), rng.randf_range(-0.8, 0.8))
-        rock.position = Vector3(cos(angle) * rng.randf_range(18.0, 24.0), rng.randf_range(-9.0, 3.0), sin(angle) * rng.randf_range(18.0, 24.0))
+        rock.position = Vector3(cos(angle) * rng.randf_range(36.0, 44.0), rng.randf_range(-9.0, 3.0), sin(angle) * rng.randf_range(36.0, 44.0))
         rock.material_override = _make_material(Color(0.33, 0.30, 0.39))
         add_child(rock)
 
@@ -390,7 +390,7 @@ func _add_cliff_details() -> void:
         add_child(slab)
     # Low poly shrubs and varied ground cover for visual depth.
     var foliage := _make_material(Color(0.14, 0.40, 0.30))
-    for i in range(110):
+    for i in range(220):
         var angle := rng.randf_range(0.0, TAU)
         var distance := rng.randf_range(1.5, island_radius * 0.72)
         var shrub := MeshInstance3D.new()
@@ -416,7 +416,7 @@ func _add_ground_details() -> void:
         _make_material(Color(1.0, 0.36, 0.78)),
         _make_material(Color(0.48, 0.85, 1.0))
     ]
-    for i in range(360):
+    for i in range(720):
         var angle := rng.randf_range(0.0, TAU)
         var distance := sqrt(rng.randf()) * island_radius * 0.76
         var plant := MeshInstance3D.new()
@@ -667,7 +667,7 @@ func _set_atmosphere() -> void:
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
-var orbit_distance: float = 57.0
+var orbit_distance: float = 83.0
 var orbit_touches: Dictionary = {}
 
 func _orbit_update() -> void:
@@ -698,7 +698,7 @@ func _input(event: InputEvent) -> void:
             var old_distance: float = other.distance_to(orbit_touches[event.index])
             var new_distance: float = other.distance_to(event.position)
             if old_distance > 1.0 and new_distance > 1.0:
-                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 100.0)
+                orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 150.0)
         orbit_touches[event.index] = event.position
         _orbit_update()
 
