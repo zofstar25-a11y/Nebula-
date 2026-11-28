@@ -1,9 +1,9 @@
 extends Node3D
 # NEBULA: second visual prototype, isolated from approved home scene.
-@export var island_radius: float = 15.0
-@export var island_depth: float = 17.0
+@export var island_radius: float = 21.0
+@export var island_depth: float = 23.0
 @export var segments: int = 64
-@export var rings: int = 13
+@export var rings: int = 18
 
 func _ready() -> void:
     _build_island()
@@ -19,6 +19,7 @@ func _ready() -> void:
     _add_mossy_rock_details()
     _add_cliff_strata()
     _add_cliff_fins()
+    _add_deep_roots()
     _add_waterfalls()
     _add_waterfall_spray()
     _add_waterfall_sources()
@@ -98,7 +99,7 @@ func _build_island() -> void:
 func _rock_point(t: float, angle: float) -> Vector3:
     # V17: wide stepped stone shoulders, multiple root lobes and a compact tip.
     var upper := 1.0 - 0.018 * smoothstep(0.0, 0.42, t)
-    var lower := pow(max(0.0, 1.0 - t), 1.78)
+    var lower := pow(max(0.0, 1.0 - t), 1.25)
     var shoulder := lerpf(upper, lower, smoothstep(0.44, 0.97, t))
     var lobes := 1.0 + 0.2083814 * sin(angle * 3.0 + 0.7) + 0.10 * cos(angle * 5.0 - 0.4)
     var ridges := 0.2383904 * sin(angle * 11.0 + t * 3.0) + 0.13 * cos(angle * 19.0 - t * 4.0) + 0.07 * sin(angle * 27.0 + t * 12.0)
@@ -492,7 +493,7 @@ func _add_cliff_fins() -> void:
         _make_material(Color(0.48, 0.40, 0.56)),
         _make_material(Color(0.30, 0.29, 0.46))
     ]
-    for i in range(46):
+    for i in range(70):
         var angle := rng.randf_range(0.0, TAU)
         var depth := rng.randf_range(0.28, 0.78)
         var anchor := _rock_point(depth, angle)
@@ -500,7 +501,8 @@ func _add_cliff_fins() -> void:
         var mesh := CylinderMesh.new()
         mesh.top_radius = rng.randf_range(0.42, 1.05)
         mesh.bottom_radius = 0.03
-        mesh.height = rng.randf_range(1.8, 4.5)
+        mesh.height = rng.randf_range(3.0, 7.5)
+        mesh.radial_segments = 5
         root.mesh = mesh
         root.position = anchor + Vector3.DOWN * mesh.height * 0.38
         root.rotation.z = rng.randf_range(-0.22, 0.22)
@@ -520,7 +522,7 @@ func _add_waterfalls() -> void:
     foam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     foam.cull_mode = BaseMaterial3D.CULL_DISABLED
     for i in range(4):
-        var angle := 0.55 + float(i) * 0.55
+        var angle := 0.55 + float(i) * TAU / 4.0
         var edge := _rock_point(0.0, angle)
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
         var outward := Vector3(cos(angle), 0.0, sin(angle))
@@ -528,7 +530,7 @@ func _add_waterfalls() -> void:
         tool.begin(Mesh.PRIMITIVE_TRIANGLES)
         tool.set_material(water)
         var steps := 48
-        var fall_length := 13.0 + float(i) * 0.6
+        var fall_length := 20.0 + float(i) * 1.2
         for step in range(steps):
             var t0 := float(step) / float(steps)
             var t1 := float(step + 1) / float(steps)
@@ -573,11 +575,11 @@ func _add_waterfall_spray() -> void:
     mist.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
     mist.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
     for i in range(4):
-        var angle := 0.55 + float(i) * 0.55
+        var angle := 0.55 + float(i) * TAU / 4.0
         var edge := _rock_point(0.0, angle)
         var outward := Vector3(cos(angle), 0.0, sin(angle))
         var tangent := Vector3(-sin(angle), 0.0, cos(angle))
-        var fall_length := 13.0 + float(i) * 0.6
+        var fall_length := 20.0 + float(i) * 1.2
         var base := _waterfall_point(edge, outward, tangent, 0.96, fall_length, 0.0, i)
         for j in range(96):
             var droplet := MeshInstance3D.new()
@@ -600,16 +602,16 @@ func _add_waterfall_sources() -> void:
     pool_material.roughness = 0.18
     pool_material.cull_mode = BaseMaterial3D.CULL_DISABLED
     var rim_material := _make_material(Color(0.22, 0.41, 0.29))
-    for i in range(3):
-        var angle := 0.65 + float(i) * 0.72
+    for i in range(4):
+        var angle := 0.55 + float(i) * TAU / 4.0
         var edge := _rock_point(0.0, angle)
         var inward := Vector3(-cos(angle), 0.0, -sin(angle))
-        var source := edge + inward * 2.2 + Vector3.UP * 0.16
+        var source := edge + inward * 1.8 + Vector3.UP * 0.34
         var pool := MeshInstance3D.new()
         pool.name = "WaterfallSourcePool_%02d" % i
         var disc := CylinderMesh.new()
-        disc.top_radius = 1.85
-        disc.bottom_radius = 1.85
+        disc.top_radius = 2.8
+        disc.bottom_radius = 2.8
         disc.height = 0.08
         pool.mesh = disc
         pool.position = source
@@ -633,7 +635,7 @@ func _add_waterfall_sources() -> void:
 func _waterfall_point(edge: Vector3, outward: Vector3, tangent: Vector3, t: float, length: float, side: float, index: int) -> Vector3:
     # V21: near-vertical free-falling water, anchored at the cliff lip.
     # A slight outward drift keeps the water in front of the upper rock wall.
-    var width := (2.01227884 - 0.58 * t) + 0.19 * sin(t * 18.0 + float(index))
+    var width := (2.8 - 0.65 * t) + 0.19 * sin(t * 18.0 + float(index))
     var ripple := 0.26627963 * sin(t * 33.0 + float(index) * 1.7 + side * 3.0) + 0.065 * cos(t * 61.0 + side * 7.0)
     var offset := 1.15 + 0.95428079 * t + 0.19 * sin(t * 13.0 + float(index))
     return edge + Vector3.DOWN * length * t + outward * offset + tangent * (side * width + ripple)
@@ -661,7 +663,7 @@ func _set_atmosphere() -> void:
 # Independent orbit controls; no geometry changes.
 var orbit_yaw: float = 0.0
 var orbit_pitch: float = 0.30
-var orbit_distance: float = 48.0
+var orbit_distance: float = 68.0
 var orbit_touches: Dictionary = {}
 
 func _orbit_update() -> void:
@@ -695,3 +697,39 @@ func _input(event: InputEvent) -> void:
                 orbit_distance = clampf(orbit_distance * old_distance / new_distance, 12.0, 100.0)
         orbit_touches[event.index] = event.position
         _orbit_update()
+
+func _add_deep_roots() -> void:
+    var rng := RandomNumberGenerator.new()
+    rng.seed = 28111
+    var stone := _make_material(Color(0.31, 0.25, 0.43))
+    var crystal := _make_material(Color(0.08, 0.65, 1.0))
+    crystal.emission_enabled = true
+    crystal.emission = Color(0.04, 0.45, 0.9)
+    crystal.emission_energy_multiplier = 2.0
+    for i in range(32):
+        var a := TAU * float(i) / 32.0
+        var anchor := _rock_point(rng.randf_range(0.48, 0.82), a)
+        var root := MeshInstance3D.new()
+        var mesh := CylinderMesh.new()
+        mesh.radial_segments = 5
+        mesh.top_radius = rng.randf_range(0.8, 2.0)
+        mesh.bottom_radius = 0.02
+        mesh.height = rng.randf_range(4.0, 9.0)
+        root.mesh = mesh
+        root.position = anchor + Vector3.DOWN * mesh.height * 0.3
+        root.rotation = Vector3(rng.randf_range(-0.25, 0.25), a, rng.randf_range(-0.25, 0.25))
+        root.material_override = stone
+        add_child(root)
+        if i % 3 == 0:
+            for j in range(3):
+                var gem := MeshInstance3D.new()
+                var facet := CylinderMesh.new()
+                facet.radial_segments = 6
+                facet.top_radius = 0.0
+                facet.bottom_radius = 0.35 + float(j) * 0.12
+                facet.height = 1.4 + float(j) * 0.55
+                gem.mesh = facet
+                gem.position = anchor + Vector3(cos(a), -float(j) * 0.5, sin(a)) * 0.8
+                gem.rotation.z = float(j - 1) * 0.4
+                gem.material_override = crystal
+                add_child(gem)
