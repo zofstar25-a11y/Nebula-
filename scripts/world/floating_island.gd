@@ -713,12 +713,12 @@ func _input(event: InputEvent) -> void:
                 if key != event.index:
                     other = orbit_touches[key]
             var old_span := previous - other
-            var new_span := event.position - other
+            var new_span: Vector2 = event.position - other
             if old_span.length() > 4.0 and new_span.length() > 4.0:
                 orbit_distance = clampf(orbit_distance * old_span.length() / new_span.length(), 0.5, 2000.0)
                 var cam := get_node_or_null("PreviewCamera") as Camera3D
                 if cam != null:
-                    var pan_delta := (delta - old_span.normalized() * (new_span.length() - old_span.length())) * 0.5
+                    var pan_delta: Vector2 = (delta - old_span.normalized() * (new_span.length() - old_span.length())) * 0.5
                     var pan_scale := 2.0 * orbit_distance * tan(deg_to_rad(cam.fov) * 0.5) / maxf(1.0, get_viewport().get_visible_rect().size.y)
                     orbit_target += (-cam.global_transform.basis.x * pan_delta.x + cam.global_transform.basis.y * pan_delta.y) * pan_scale
         orbit_touches[event.index] = event.position
